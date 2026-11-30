@@ -243,6 +243,11 @@ CODE_SAMPLE
                 continue;
             }
 
+            // the mock can be configured through an alias, e.g. foreach ([$a, $b] as $mock)
+            if ($this->mockObjectExprDetector->isEscapingToAlias($assign->var, $classMethod)) {
+                continue;
+            }
+
             $createMockMethodCall->name = new Identifier('createStub');
             $hasChanged = true;
         }
