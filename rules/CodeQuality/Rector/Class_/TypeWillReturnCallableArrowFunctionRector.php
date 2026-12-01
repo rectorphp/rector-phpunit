@@ -205,6 +205,11 @@ CODE_SAMPLE
                 $hasChanged = true;
             }
 
+            // the with() callback returns bool for the matcher, not the mocked method return type
+            if ($this->isName($node->name, 'with')) {
+                return null;
+            }
+
             if (! $innerClosure->returnType instanceof Node) {
                 $returnType = $parameterTypesAndReturnType->getReturnType();
                 if (! $returnType instanceof Type) {

@@ -30,7 +30,7 @@ final class FillKnownParamType extends TestCase
     {
         $this->createMock(SomeMockedClass::class)
             ->method('someMethod')
-            ->with($this->callback(fn (string $name): int => $value));
+            ->with($this->callback(fn (string $name) => $value));
     }
 }
 
