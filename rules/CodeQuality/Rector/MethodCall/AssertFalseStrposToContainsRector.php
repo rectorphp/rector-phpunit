@@ -81,6 +81,11 @@ final class AssertFalseStrposToContainsRector extends AbstractRector
             return null;
         }
 
+        // an offset narrows the search, the contains assert would check the whole string
+        if ($firstArgumentValue instanceof FuncCall && count($firstArgumentValue->getArgs()) > 2) {
+            return null;
+        }
+
         $this->identifierManipulator->renameNodeWithMap($node, self::RENAME_METHODS_MAP);
 
         return $this->changeArgumentsOrder($node);
