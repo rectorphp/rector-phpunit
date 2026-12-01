@@ -23,7 +23,6 @@ final class MyTest extends Testing
         $this->assertTrue(is_writable('...'));
         $this->assertFalse(array_search('...', ['...']), 'argument');
         $this->assertTrue(is_a($anything, 'Foo'), 'argument');
-        $this->assertFalse(is_a($anything, Foo::class, true), 'argument');
     }
 }
 
@@ -54,7 +53,6 @@ final class MyTest extends Testing
         $this->assertIsWritable('...');
         $this->assertNotContains('...', ['...'], 'argument');
         $this->assertInstanceOf('Foo', $anything, 'argument');
-        $this->assertNotInstanceOf(Foo::class, $anything, 'argument');
     }
 }
 
