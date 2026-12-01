@@ -50,7 +50,7 @@ final class AvoidNestedUses extends TestCase
             }
             if ($matcher->numberOfInvocations() === 2) {
                 $this->assertSame(2, $parameters[0]);
-                $this->assertSame(function ($nested) {
+                $this->assertEquals(function ($nested) {
                     $nestedReturn = 1000;
                     return $nestedReturn;
                 }, $parameters[1]);
