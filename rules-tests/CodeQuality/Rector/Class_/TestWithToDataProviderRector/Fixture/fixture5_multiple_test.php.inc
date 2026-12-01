@@ -31,11 +31,11 @@ use PHPUnit\Framework\TestCase;
 
 class MyTest1 extends TestCase
 {
-    public function dataProviderSecond()
+    public static function dataProviderSecond()
     {
         return [["bar"]];
     }
-    public function dataProviderFirst()
+    public static function dataProviderFirst()
     {
         return [["foo"]];
     }

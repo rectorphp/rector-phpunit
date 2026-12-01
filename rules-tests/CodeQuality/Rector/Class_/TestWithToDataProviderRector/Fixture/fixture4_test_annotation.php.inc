@@ -25,7 +25,7 @@ use PHPUnit\Framework\TestCase;
 
 class MyTest1 extends TestCase
 {
-    public function dataProviderSomeOtherTestWithoutPrefix()
+    public static function dataProviderSomeOtherTestWithoutPrefix()
     {
         return [["foo"]];
     }

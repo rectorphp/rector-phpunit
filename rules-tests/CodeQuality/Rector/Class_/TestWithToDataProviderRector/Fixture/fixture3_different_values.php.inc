@@ -27,7 +27,7 @@ use PHPUnit\Framework\TestCase;
 
 class MyTest1 extends TestCase
 {
-    public function dataProvider()
+    public static function dataProvider()
     {
         return [["foo"], [2.2], [true], [null]];
     }
