@@ -36,9 +36,9 @@ final class HandleSoloInstance extends TestCase
             ->method('trans')
             ->with(
                 $this->callback(
-                    function ($arg): void {
+                    function ($arg): bool {
                         $this->assertInstanceOf(\stdClass::class, $arg);
-                        return;
+                        return true;
                     }
                 )
             );

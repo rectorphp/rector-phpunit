@@ -36,10 +36,10 @@ final class OnSelf extends TestCase
 
         $someMock->expects($this->any())
             ->method('trans')
-            ->with($this->callback(function ($arg): void {
+            ->with($this->callback(function ($arg): bool {
                 $this->assertInstanceOf(self::class, $arg);
                 $this->assertTrue($arg->isReady());
-                return;
+                return true;
             }));
     }
 }

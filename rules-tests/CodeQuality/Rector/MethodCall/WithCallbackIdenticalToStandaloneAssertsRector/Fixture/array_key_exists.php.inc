@@ -32,10 +32,10 @@ final class ArrayKeyExists extends TestCase
 
         $someMock->expects($this->any())
             ->method('trans')
-            ->with($this->callback(function (array $args): void {
+            ->with($this->callback(function (array $args): bool {
                 $this->assertArrayHasKey(5, $args);
                 $this->assertInstanceOf(\stdClass::class, $args[0]);
-                return;
+                return true;
             }));
     }
 }

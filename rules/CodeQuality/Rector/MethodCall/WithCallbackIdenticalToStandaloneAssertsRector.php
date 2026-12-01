@@ -73,11 +73,11 @@ final class SomeTest extends TestCase
         $this->createMock('SomeClass')
             ->expects($this->once())
             ->method('someMethod')
-            ->with($this->callback(function (array $args): void {
+            ->with($this->callback(function (array $args): bool {
                 $this->assertCount(2, $args);
                 $this->assertSame('correct', $args[0]);
 
-                return;
+                return true;
             }));
     }
 }
@@ -135,12 +135,12 @@ CODE_SAMPLE
 
             $nonReturnCallbackStmts = $this->resolveNonReturnCallbackStmts($argAndFunctionLike);
 
-            // last is a bare "return;"
-            $assertExprStmts[] = new Return_();
+            // the callback constraint requires a bool result
+            $assertExprStmts[] = new Return_($this->nodeFactory->createTrue());
 
             if ($innerFunctionLike instanceof Closure) {
                 $innerFunctionLike->stmts = array_merge($nonReturnCallbackStmts, $assertExprStmts);
-                $innerFunctionLike->returnType = new Identifier('void');
+                $innerFunctionLike->returnType = new Identifier('bool');
             } else {
                 // arrow function -> flip to closure
                 $functionLikeInArg = $argAndFunctionLike->getArg();
@@ -281,7 +281,7 @@ CODE_SAMPLE
             'params' => $argAndFunctionLike->getFunctionLike()
                 ->params,
             'stmts' => $assertExprStmts,
-            'returnType' => new Identifier('void'),
+            'returnType' => new Identifier('bool'),
             'uses' => $externalVariables,
         ]);
     }

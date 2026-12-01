@@ -36,13 +36,13 @@ final class MultiCallbacks extends TestCase
         $someMock->expects($this->any())
             ->method('trans')
             ->with(
-                    $this->callback(function (array $args): void {
+                    $this->callback(function (array $args): bool {
                         $this->assertArrayHasKey(5, $args);
-                        return;
+                        return true;
                     }),
-                    $this->callback(function (array $args): void {
+                    $this->callback(function (array $args): bool {
                         $this->assertArrayHasKey(50, $args);
-                        return;
+                        return true;
                     }),
             );
     }
