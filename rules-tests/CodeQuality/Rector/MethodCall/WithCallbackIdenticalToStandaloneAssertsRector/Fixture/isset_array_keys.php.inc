@@ -37,6 +37,7 @@ final class IssetArrayKeys extends TestCase
             ->with($this->callback(function ($args): bool {
                 $this->assertCount(5, $args);
                 $this->assertArrayHasKey(0, $args);
+                $this->assertNotNull($args[0]);
                 $this->assertSame('some_value', $args[0]);
                 return true;
             }));

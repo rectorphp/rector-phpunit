@@ -62,18 +62,29 @@ final readonly class FromBinaryAndAssertExpressionsFactory
             }
 
             if ($expr instanceof Isset_) {
+                $issetAssertMethodCalls = [];
                 foreach ($expr->vars as $issetVariable) {
                     if ($issetVariable instanceof ArrayDimFetch && $issetVariable->dim instanceof Expr) {
-                        $assertMethodCalls[] = $this->createAssertMethodCall(
+                        $issetAssertMethodCalls[] = $this->createAssertMethodCall(
                             $isStaticClosure,
                             'assertArrayHasKey',
                             [$issetVariable->dim, $issetVariable->var]
+                        );
+
+                        // isset() is false for a null value, assertArrayHasKey() is not
+                        $issetAssertMethodCalls[] = $this->createAssertMethodCall(
+                            $isStaticClosure,
+                            'assertNotNull',
+                            [$issetVariable]
                         );
                     } else {
                         // not supported yet
                         return [];
                     }
                 }
+
+                // reversed with the rest below
+                $assertMethodCalls = [...$assertMethodCalls, ...array_reverse($issetAssertMethodCalls)];
 
                 continue;
             }

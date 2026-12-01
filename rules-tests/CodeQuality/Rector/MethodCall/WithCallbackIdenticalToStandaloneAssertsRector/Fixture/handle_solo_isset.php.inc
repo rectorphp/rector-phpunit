@@ -38,6 +38,7 @@ final class HandleSoloIsset extends TestCase
                 $this->callback(
                     function ($args): bool {
                         $this->assertArrayHasKey('key', $args);
+                        $this->assertNotNull($args['key']);
                         return true;
                     }
                 )
