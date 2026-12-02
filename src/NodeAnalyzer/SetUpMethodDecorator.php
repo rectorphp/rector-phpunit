@@ -7,7 +7,6 @@ namespace Rector\PHPUnit\NodeAnalyzer;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Stmt\ClassMethod;
 use Rector\PhpParser\AstResolver;
-use Rector\Testing\PHPUnit\StaticPHPUnitEnvironment;
 use Rector\ValueObject\MethodName;
 
 /**
@@ -22,11 +21,6 @@ final readonly class SetUpMethodDecorator
 
     public function decorate(ClassMethod $classMethod): void
     {
-        // skip test run
-        if (StaticPHPUnitEnvironment::isPHPUnitRun()) {
-            return;
-        }
-
         $setUpClassMethod = $this->astResolver->resolveClassMethod('PHPUnit\Framework\TestCase', MethodName::SET_UP);
         if (! $setUpClassMethod instanceof ClassMethod) {
             return;
