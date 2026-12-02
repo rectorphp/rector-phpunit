@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
 
 class MyTest1 extends TestCase
 {
-    public function dataProvider()
+    public static function dataProvider()
     {
         return [[[['fieldA' => "foo", 'fieldB' => "bar", 'fieldC' => 1], ['fieldA' => "foo", 'fieldB' => "bar", 'fieldC' => 2]]], [[['fieldA' => "foo", 'fieldC' => 1]]]];
     }

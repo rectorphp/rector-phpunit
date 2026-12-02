@@ -39,11 +39,11 @@ use PHPUnit\Framework\TestCase;
 
 class MyTest1 extends TestCase
 {
-    public function dataProviderBar()
+    public static function dataProviderBar()
     {
         return [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 3]];
     }
-    public function dataProviderFoo()
+    public static function dataProviderFoo()
     {
         return [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 3]];
     }
