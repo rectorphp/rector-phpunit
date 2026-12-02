@@ -35,7 +35,7 @@ final class CombineWithWillReturnReference extends TestCase
         $this->userServiceMock->expects($matcher)
             ->method('prepare')
             ->willReturnCallback(
-                function &(...$parameters) use ($matcher, $value) {
+                function &(...$parameters) use ($matcher, &$value) {
                     if ($matcher->numberOfInvocations() === 1) {
                         $this->assertSame(1, $parameters[0]);
                     }

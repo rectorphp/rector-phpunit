@@ -136,6 +136,10 @@ CODE_SAMPLE
             return null;
         }
 
+        if ($this->isExistingWillReturnCallbackUnmergeable($node)) {
+            return null;
+        }
+
         $returnStmt = null;
 
         $willReturn = $this->methodCallNodeFinder->findByName($node, ConsecutiveMethodName::WILL_RETURN);
@@ -191,8 +195,8 @@ CODE_SAMPLE
             $expr = $this->getFirstArgValue($willReturnReferenceArgument);
             $returnStmt = new Return_($expr);
 
-            // returns passed args
-            $referenceVariable = new Variable('parameters');
+            // returned by reference
+            $referenceVariable = $expr;
         }
 
         $expectsCall = $this->expectsMethodCallDecorator->decorate($node);
@@ -267,7 +271,10 @@ CODE_SAMPLE
         }
 
         $callbackClosure = $callbackArg->value;
-        $callbackClosure->params[] = new Param(new Variable(ConsecutiveVariable::PARAMETERS));
+        $parametersParam = new Param(new Variable(ConsecutiveVariable::PARAMETERS));
+        $parametersParam->variadic = true;
+
+        $callbackClosure->params[] = $parametersParam;
 
         $parametersMatch = $this->willReturnCallbackFactory->createParametersMatch($withConsecutiveMethodCall);
         $callbackClosure->stmts = array_merge($parametersMatch, $callbackClosure->stmts);
@@ -307,5 +314,26 @@ CODE_SAMPLE
         }
 
         return $firstArg->value;
+    }
+
+    /**
+     * only a param-less closure can take the variadic $parameters, own params would shift them
+     */
+    private function isExistingWillReturnCallbackUnmergeable(Expression $expression): bool
+    {
+        $existingWillReturnCallback = $this->methodCallNodeFinder->findByName(
+            $expression,
+            ConsecutiveMethodName::WILL_RETURN_CALLBACK
+        );
+        if (! $existingWillReturnCallback instanceof MethodCall) {
+            return false;
+        }
+
+        $callbackArg = $existingWillReturnCallback->getArgs()[0] ?? null;
+        if (! $callbackArg instanceof Arg || ! $callbackArg->value instanceof Closure) {
+            return true;
+        }
+
+        return $callbackArg->value->params !== [];
     }
 }

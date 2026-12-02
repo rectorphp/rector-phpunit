@@ -55,7 +55,7 @@ final readonly class WillReturnCallbackFactory
 
         return new Closure([
             'byRef' => $this->isByRef($referenceVariable),
-            'uses' => $this->createClosureUses($matcherVariable, $usedVariables),
+            'uses' => $this->createClosureUses($matcherVariable, $usedVariables, $referenceVariable),
             'params' => [$parametersParam],
             'stmts' => $closureStmts,
         ]);
@@ -95,19 +95,25 @@ final readonly class WillReturnCallbackFactory
 
     private function isByRef(Expr|Variable|null $referenceVariable): bool
     {
-        return $referenceVariable instanceof Variable;
+        return $referenceVariable instanceof Expr;
     }
 
     /**
      * @param Variable[] $usedVariables
      * @return ClosureUse[]
      */
-    private function createClosureUses(Variable $matcherVariable, array $usedVariables): array
-    {
+    private function createClosureUses(
+        Variable $matcherVariable,
+        array $usedVariables,
+        Expr|Variable|null $referenceVariable
+    ): array {
         $uses = [new ClosureUse($matcherVariable)];
 
         foreach ($usedVariables as $usedVariable) {
-            $uses[] = new ClosureUse($usedVariable);
+            // the returned reference must point to the outer variable, not to a copy
+            $isByRef = $referenceVariable instanceof Variable && is_string($referenceVariable->name)
+                && $referenceVariable->name === $usedVariable->name;
+            $uses[] = new ClosureUse($usedVariable, $isByRef);
         }
 
         return $uses;

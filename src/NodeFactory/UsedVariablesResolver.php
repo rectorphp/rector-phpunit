@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Rector\PHPUnit\NodeFactory;
 
 use PhpParser\Node;
+use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt;
@@ -48,9 +49,16 @@ final readonly class UsedVariablesResolver
         /** @var Variable[] $usedVariables */
         $usedVariables = $this->betterNodeFinder->findInstancesOfScoped($nodes, Variable::class);
 
+        $arrowFunctionParamVariableIds = $this->resolveArrowFunctionParamVariableIds($nodes);
+
         $uniqueUsedVariables = [];
 
         foreach ($usedVariables as $usedVariable) {
+            // arrow function own parameter, not defined outside
+            if (isset($arrowFunctionParamVariableIds[spl_object_id($usedVariable)])) {
+                continue;
+            }
+
             if ($this->nodeNameResolver->isNames(
                 $usedVariable,
                 ['this', ConsecutiveVariable::MATCHER, ConsecutiveVariable::PARAMETERS]
@@ -63,5 +71,33 @@ final readonly class UsedVariablesResolver
         }
 
         return $uniqueUsedVariables;
+    }
+
+    /**
+     * @param Node[] $nodes
+     * @return array<int, true>
+     */
+    private function resolveArrowFunctionParamVariableIds(array $nodes): array
+    {
+        $paramVariableIds = [];
+
+        /** @var ArrowFunction[] $arrowFunctions */
+        $arrowFunctions = $this->betterNodeFinder->findInstancesOf($nodes, [ArrowFunction::class]);
+        foreach ($arrowFunctions as $arrowFunction) {
+            $paramNames = [];
+            foreach ($arrowFunction->params as $param) {
+                $paramNames[] = $this->nodeNameResolver->getName($param->var);
+            }
+
+            /** @var Variable[] $variables */
+            $variables = $this->betterNodeFinder->findInstancesOf($arrowFunction, [Variable::class]);
+            foreach ($variables as $variable) {
+                if (in_array($this->nodeNameResolver->getName($variable), $paramNames, true)) {
+                    $paramVariableIds[spl_object_id($variable)] = true;
+                }
+            }
+        }
+
+        return $paramVariableIds;
     }
 }

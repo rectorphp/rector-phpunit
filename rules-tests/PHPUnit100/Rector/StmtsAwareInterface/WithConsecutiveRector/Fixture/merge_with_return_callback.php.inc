@@ -39,7 +39,7 @@ final class MergeWithReturnCallback extends TestCase
     {
         $matcher = self::exactly(2);
         $this->userServiceMock->expects($matcher)->method('prepare')
-            ->willReturnCallback(function ($parameters) use ($matcher) {
+            ->willReturnCallback(function (...$parameters) use ($matcher) {
                 if ($matcher->numberOfInvocations() === 1) {
                     $this->assertSame(1, $parameters[0]);
                     $this->assertSame(2, $parameters[1]);
