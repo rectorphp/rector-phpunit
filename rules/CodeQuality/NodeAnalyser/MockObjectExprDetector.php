@@ -12,6 +12,7 @@ use PhpParser\Node\Expr\AssignRef;
 use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
+use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Stmt\Class_;
@@ -221,12 +222,35 @@ final readonly class MockObjectExprDetector
                 continue;
             }
 
+            // expects($this->any()) is not an expectation for PHPUnit
+            if ($this->isAnyInvokedCount($methodCall)) {
+                continue;
+            }
+
             if ($this->nodeComparator->areNodesEqual($expr, $methodCall->var)) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    private function isAnyInvokedCount(MethodCall $methodCall): bool
+    {
+        if ($methodCall->isFirstClassCallable()) {
+            return false;
+        }
+
+        $firstArg = $methodCall->getArgs()[0] ?? null;
+        if ($firstArg === null) {
+            return false;
+        }
+
+        if (! $firstArg->value instanceof MethodCall && ! $firstArg->value instanceof StaticCall) {
+            return false;
+        }
+
+        return $this->nodeNameResolver->isName($firstArg->value->name, 'any');
     }
 
     private function isVariableNamed(Expr $expr, string $variableName): bool
