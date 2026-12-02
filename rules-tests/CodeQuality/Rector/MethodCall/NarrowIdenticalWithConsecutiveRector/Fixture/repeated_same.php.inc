@@ -35,7 +35,7 @@ final class RepeatedSame extends TestCase
     {
         $someServiceMock = $this->createMock(SomeMockedClass::class);
         $someServiceMock->expects($this->exactly(3))
-            ->method('prepare')->with([1]);
+            ->method('prepare')->with(1);
     }
 }
 
