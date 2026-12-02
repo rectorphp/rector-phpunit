@@ -32,10 +32,10 @@ final class ArrowWithClassVariable extends TestCase
         $this->createMock('SomeType')
             ->method('someMethod')
             ->with($this->callback(
-                function ($item) use ($type): void {
+                function ($item) use ($type): bool {
                     $this->assertInstanceOf($type, $item);
                     $this->assertSame('name', $item->getName());
-                    return;
+                    return true;
                 }
                 ));
     }

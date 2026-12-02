@@ -36,9 +36,9 @@ final class HandleSoloCompare extends TestCase
             ->method('trans')
             ->with(
                 $this->callback(
-                    function ($args): void {
+                    function ($args): bool {
                         $this->assertCount(5, $args);
-                        return;
+                        return true;
                     }
                 )
             );

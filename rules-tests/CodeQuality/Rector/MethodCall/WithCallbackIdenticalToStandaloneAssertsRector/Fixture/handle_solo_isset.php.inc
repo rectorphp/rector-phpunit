@@ -36,9 +36,10 @@ final class HandleSoloIsset extends TestCase
             ->method('trans')
             ->with(
                 $this->callback(
-                    function ($args): void {
+                    function ($args): bool {
                         $this->assertArrayHasKey('key', $args);
-                        return;
+                        $this->assertNotNull($args['key']);
+                        return true;
                     }
                 )
             );
