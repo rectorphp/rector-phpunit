@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
 
 final class FileTestCase extends TestCase
 {
-    protected function setUp()
+    protected function setUp(): void
     {
     }
 }

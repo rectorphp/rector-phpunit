@@ -27,7 +27,7 @@ final class SomeTest extends TestCase
 {
     private $someValue;
 
-    protected function setUp()
+    protected function setUp(): void
     {
         $this->someValue = 1000;
     }
