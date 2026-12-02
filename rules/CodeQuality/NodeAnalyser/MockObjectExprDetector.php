@@ -22,6 +22,7 @@ use PHPStan\Reflection\MethodReflection;
 use PHPStan\Type\ObjectType;
 use Rector\NodeNameResolver\NodeNameResolver;
 use Rector\NodeTypeResolver\NodeTypeResolver;
+use Rector\PhpParser\Comparing\NodeComparator;
 use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PHPUnit\CodeQuality\NodeFinder\VariableFinder;
 use Rector\PHPUnit\Enum\PHPUnitClassName;
@@ -35,6 +36,7 @@ final readonly class MockObjectExprDetector
         private VariableFinder $variableFinder,
         private ReflectionResolver $reflectionResolver,
         private NodeTypeResolver $nodeTypeResolver,
+        private NodeComparator $nodeComparator,
     ) {
     }
 
@@ -54,6 +56,11 @@ final readonly class MockObjectExprDetector
             }
 
             if ($methodCall->var instanceof MethodCall) {
+                continue;
+            }
+
+            // the mock object already has an expectation configured
+            if ($this->hasExpectsCall($methodCall->var, $methodCalls)) {
                 continue;
             }
 
@@ -194,6 +201,28 @@ final readonly class MockObjectExprDetector
                 if ($this->nodeNameResolver->isName($closureUse->var, $variableName)) {
                     return true;
                 }
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * @param array<MethodCall> $methodCalls
+     */
+    private function hasExpectsCall(Expr $expr, array $methodCalls): bool
+    {
+        foreach ($methodCalls as $methodCall) {
+            if (! $methodCall->name instanceof Identifier) {
+                continue;
+            }
+
+            if (! $this->nodeNameResolver->isName($methodCall->name, 'expects')) {
+                continue;
+            }
+
+            if ($this->nodeComparator->areNodesEqual($expr, $methodCall->var)) {
+                return true;
             }
         }
 
