@@ -4,7 +4,7 @@ namespace Rector\PHPUnit\Tests\CodeQuality\Rector\MethodCall\AssertCompareOnCoun
 
 final class OtherCountCall extends \PHPUnit\Framework\TestCase
 {
-    public function test()
+    public function test(\ArrayIterator $something)
     {
         $this->assertEquals(10, iterator_count($something));
 
@@ -21,7 +21,7 @@ namespace Rector\PHPUnit\Tests\CodeQuality\Rector\MethodCall\AssertCompareOnCoun
 
 final class OtherCountCall extends \PHPUnit\Framework\TestCase
 {
-    public function test()
+    public function test(\ArrayIterator $something)
     {
         $this->assertCount(10, $something);
 
