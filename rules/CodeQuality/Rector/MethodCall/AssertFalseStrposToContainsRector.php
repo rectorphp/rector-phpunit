@@ -27,6 +27,14 @@ final class AssertFalseStrposToContainsRector extends AbstractRector
         'assertNotFalse' => 'assertStringContainsString',
     ];
 
+    /**
+     * @var array<string, string>
+     */
+    private const array RENAME_METHODS_IGNORING_CASE_MAP = [
+        'assertFalse' => 'assertStringNotContainsStringIgnoringCase',
+        'assertNotFalse' => 'assertStringContainsStringIgnoringCase',
+    ];
+
     public function __construct(
         private readonly IdentifierManipulator $identifierManipulator,
         private readonly TestsNodeAnalyzer $testsNodeAnalyzer
@@ -86,7 +94,11 @@ final class AssertFalseStrposToContainsRector extends AbstractRector
             return null;
         }
 
-        $this->identifierManipulator->renameNodeWithMap($node, self::RENAME_METHODS_MAP);
+        $renameMethodsMap = $this->isName($firstArgumentValue, 'stripos')
+            ? self::RENAME_METHODS_IGNORING_CASE_MAP
+            : self::RENAME_METHODS_MAP;
+
+        $this->identifierManipulator->renameNodeWithMap($node, $renameMethodsMap);
 
         return $this->changeArgumentsOrder($node);
     }

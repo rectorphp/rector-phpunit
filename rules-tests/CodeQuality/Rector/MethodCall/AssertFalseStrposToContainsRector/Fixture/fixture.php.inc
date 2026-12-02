@@ -22,7 +22,7 @@ final class MyContainsStrposTest extends \PHPUnit\Framework\TestCase
     public function test()
     {
         $this->assertStringContainsString('foo', $node);
-        $this->assertStringNotContainsString('foo', $node, 'message');
+        $this->assertStringNotContainsStringIgnoringCase('foo', $node, 'message');
     }
 }
 
