@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Rector\PHPUnit\Tests\PHPUnit120\Rector\Class_\AllowMockObjectsForDataProviderRector\Fixture;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+final class SomeClassWithAnyExpectation extends TestCase
+{
+    #[DataProvider('provideTrue')]
+    public function testCheck(bool $isTrue): void
+    {
+        $mock = $this->createMock(\stdClass::class);
+        $mock->expects($this->any())
+            ->method('run')
+            ->willReturn('10');
+        $mock->method('isTrue')
+            ->willReturn(false);
+    }
+
+    public static function provideTrue(): \Generator
+    {
+        yield [true];
+        yield [false];
+    }
+}
+
+?>
+-----
+<?php
+
+declare(strict_types=1);
+
+namespace Rector\PHPUnit\Tests\PHPUnit120\Rector\Class_\AllowMockObjectsForDataProviderRector\Fixture;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+#[\PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations]
+final class SomeClassWithAnyExpectation extends TestCase
+{
+    #[DataProvider('provideTrue')]
+    public function testCheck(bool $isTrue): void
+    {
+        $mock = $this->createMock(\stdClass::class);
+        $mock->expects($this->any())
+            ->method('run')
+            ->willReturn('10');
+        $mock->method('isTrue')
+            ->willReturn(false);
+    }
+
+    public static function provideTrue(): \Generator
+    {
+        yield [true];
+        yield [false];
+    }
+}
+
+?>
