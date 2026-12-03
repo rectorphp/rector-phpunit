@@ -21,7 +21,6 @@ final readonly class AssignedMocksCollector
         private ReflectionProvider $reflectionProvider,
         private ValueResolver $valueResolver,
         private NodeNameResolver $nodeNameResolver,
-        private DoctrineEntityDocumentAnalyser $doctrineEntityDocumentAnalyser,
     ) {
     }
 
@@ -73,26 +72,6 @@ final readonly class AssignedMocksCollector
         }
 
         return $mockedVariablesToTypes;
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    public function collectEntityClasses(ClassMethod $classMethod): array
-    {
-        $variableNamesToClassNames = $this->collect($classMethod);
-
-        $variableNamesToEntityClasses = [];
-
-        foreach ($variableNamesToClassNames as $variableName => $className) {
-            if (! $this->doctrineEntityDocumentAnalyser->isEntityClass($className)) {
-                continue;
-            }
-
-            $variableNamesToEntityClasses[$variableName] = $className;
-        }
-
-        return $variableNamesToEntityClasses;
     }
 
     public function matchCreateMockArgAssignedToVariable(Assign $assign): ?Arg
