@@ -41,10 +41,30 @@ final readonly class MockObjectExprDetector
     ) {
     }
 
-    public function hasMethodCallWithoutExpects(ClassMethod $classMethod): bool
+    /**
+     * PHPUnit methods that set a parameters rule, which also counts as an expectation
+     *
+     * @var string[]
+     */
+    private const array PARAMETERS_RULE_METHODS = [
+        'with',
+        'withAnyParameters',
+        'withParameterSetsInOrder',
+        'withParameterSetsInAnyOrder',
+        'withParameterSetsInPartialOrder',
+    ];
+
+    public function hasMethodCallWithoutExpects(ClassMethod $classMethod, Class_ $class): bool
     {
         /** @var array<Expr\MethodCall> $methodCalls */
         $methodCalls = $this->betterNodeFinder->findInstancesOfScoped((array) $classMethod->stmts, [MethodCall::class]);
+
+        $setUpClassMethod = $class->getMethod('setUp');
+
+        /** @var array<Expr\MethodCall> $setUpMethodCalls */
+        $setUpMethodCalls = $setUpClassMethod instanceof ClassMethod
+            ? $this->betterNodeFinder->findInstancesOfScoped((array) $setUpClassMethod->stmts, [MethodCall::class])
+            : [];
 
         foreach ($methodCalls as $methodCall) {
             // dynamic method call, e.g. $sut->$method(), is not a literal ->method() call
@@ -61,7 +81,16 @@ final readonly class MockObjectExprDetector
             }
 
             // the mock object already has an expectation configured
-            if ($this->hasExpectsCall($methodCall->var, $methodCalls)) {
+            if ($this->hasExpectation($methodCall, $methodCalls, $classMethod)) {
+                continue;
+            }
+
+            // the mock property has an expectation configured in setUp()
+            if ($methodCall->var instanceof PropertyFetch && $setUpClassMethod instanceof ClassMethod && $this->hasExpectation(
+                $methodCall,
+                $setUpMethodCalls,
+                $setUpClassMethod
+            )) {
                 continue;
             }
 
@@ -211,28 +240,87 @@ final readonly class MockObjectExprDetector
     /**
      * @param array<MethodCall> $methodCalls
      */
-    private function hasExpectsCall(Expr $expr, array $methodCalls): bool
+    private function hasExpectation(MethodCall $mockMethodCall, array $methodCalls, ClassMethod $classMethod): bool
     {
+        $mockExpr = $mockMethodCall->var;
+
         foreach ($methodCalls as $methodCall) {
-            if (! $methodCall->name instanceof Identifier) {
+            if (! $this->isExpectationCall($methodCall)) {
                 continue;
             }
 
-            if (! $this->nodeNameResolver->isName($methodCall->name, 'expects')) {
+            if (! $this->nodeComparator->areNodesEqual($mockExpr, $this->resolveChainRoot($methodCall))) {
                 continue;
             }
 
-            // expects($this->any()) is not an expectation for PHPUnit
-            if ($this->isAnyInvokedCount($methodCall)) {
+            // the variable can be re-assigned to a different mock in between
+            if ($mockExpr instanceof Variable && $this->resolveAssignPosition(
+                $mockExpr,
+                $mockMethodCall,
+                $classMethod
+            ) !== $this->resolveAssignPosition($mockExpr, $methodCall, $classMethod)) {
                 continue;
             }
 
-            if ($this->nodeComparator->areNodesEqual($expr, $methodCall->var)) {
-                return true;
-            }
+            return true;
         }
 
         return false;
+    }
+
+    private function isExpectationCall(MethodCall $methodCall): bool
+    {
+        if (! $methodCall->name instanceof Identifier) {
+            return false;
+        }
+
+        if ($this->nodeNameResolver->isNames($methodCall->name, self::PARAMETERS_RULE_METHODS)) {
+            return true;
+        }
+
+        if (! $this->nodeNameResolver->isName($methodCall->name, 'expects')) {
+            return false;
+        }
+
+        // expects($this->any()) is not an expectation for PHPUnit
+        return ! $this->isAnyInvokedCount($methodCall);
+    }
+
+    /**
+     * E.g. $mock for $mock->expects($this->once())->method('run')->with(true)
+     */
+    private function resolveChainRoot(MethodCall $methodCall): Expr
+    {
+        $expr = $methodCall->var;
+        while ($expr instanceof MethodCall) {
+            $expr = $expr->var;
+        }
+
+        return $expr;
+    }
+
+    /**
+     * Start position of the last assign to the variable before the given method call
+     */
+    private function resolveAssignPosition(Variable $variable, MethodCall $methodCall, ClassMethod $classMethod): ?int
+    {
+        /** @var Assign[] $assigns */
+        $assigns = $this->betterNodeFinder->findInstancesOfScoped((array) $classMethod->stmts, [Assign::class]);
+
+        $assignPosition = null;
+        foreach ($assigns as $assign) {
+            if (! $this->nodeComparator->areNodesEqual($assign->var, $variable)) {
+                continue;
+            }
+
+            if ($assign->getEndFilePos() >= $methodCall->getStartFilePos()) {
+                continue;
+            }
+
+            $assignPosition = max($assignPosition ?? -1, $assign->getStartFilePos());
+        }
+
+        return $assignPosition;
     }
 
     private function isAnyInvokedCount(MethodCall $methodCall): bool
