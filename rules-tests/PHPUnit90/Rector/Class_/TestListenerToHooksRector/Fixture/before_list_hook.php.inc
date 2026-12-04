@@ -12,6 +12,7 @@ final class BeforeListHook implements TestListener
 {
     public function addError(Test $test, \Throwable $t, float $time): void
     {
+        dump($time);
     }
 
     public function addWarning(Test $test, Warning $e, float $time): void
@@ -44,7 +45,6 @@ final class BeforeListHook implements TestListener
 
     public function startTest(Test $test): void
     {
-        dump($test);
         echo 'start test!';
     }
 
@@ -66,14 +66,17 @@ use PHPUnit\Framework\TestListener;
 use PHPUnit\Framework\TestSuite;
 use PHPUnit\Framework\Warning;
 
-final class BeforeListHook implements \PHPUnit\Runner\BeforeTestHook, \PHPUnit\Runner\AfterTestHook
+final class BeforeListHook implements \PHPUnit\Runner\AfterTestErrorHook, \PHPUnit\Runner\BeforeTestHook, \PHPUnit\Runner\AfterTestHook
 {
-    public function executeBeforeTest(Test $test): void
+    public function executeAfterTestError(string $test, string $t, float $time): void
     {
-        dump($test);
+        dump($time);
+    }
+    public function executeBeforeTest(string $test): void
+    {
         echo 'start test!';
     }
-    public function executeAfterTest(Test $test, float $time): void
+    public function executeAfterTest(string $test, float $time): void
     {
         dump($time);
     }
