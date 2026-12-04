@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Rector\PHPUnit\PHPUnit90\Rector\MethodCall;
 
+use PhpParser\Node\Arg;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ConstFetch;
@@ -205,7 +206,7 @@ final class AssertRegExpRector extends AbstractRector implements ComposerPackage
             return false;
         }
 
-        return array_all($args, fn ($arg): bool => ! $arg->unpack);
+        return array_all($args, fn (Arg $arg): bool => ! $arg->unpack);
     }
 
     private function moveFunctionArgumentsUp(MethodCall|StaticCall $node): void
