@@ -177,10 +177,6 @@ CODE_SAMPLE
                             continue;
                         }
 
-                        if (! isset($variablesToMethodCalls[$variableName])) {
-                            continue;
-                        }
-
                         // 2. replace variable with call-like args
                         $arg->value = $variablesToMethodCalls[$variableName];
                     }
