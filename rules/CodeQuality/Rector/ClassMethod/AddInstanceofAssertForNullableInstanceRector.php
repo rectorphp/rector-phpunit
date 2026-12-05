@@ -116,7 +116,12 @@ CODE_SAMPLE
         }
 
         $hasChanged = false;
-        $variableNameToTypeCollection = $this->nullableObjectAssignCollector->collect($node);
+        if ($this->nullableObjectAssignCollector->collect($node)->isEmpty()) {
+            return null;
+        }
+
+        // filled on the go, so each assign is asserted only once
+        $variableNameToTypeCollection = new VariableNameToTypeCollection([]);
 
         $next = 0;
         $duplicatedAsserts = [];
@@ -140,6 +145,8 @@ CODE_SAMPLE
                 $stmt,
                 $variableNameToTypeCollection
             );
+
+            $this->nullableObjectAssignCollector->refreshByAssign($stmt, $variableNameToTypeCollection);
 
             foreach ($matchedNullableVariableNameToTypes as $matchedNullableVariableNameToType) {
                 // adding type here + popping the variable name out
