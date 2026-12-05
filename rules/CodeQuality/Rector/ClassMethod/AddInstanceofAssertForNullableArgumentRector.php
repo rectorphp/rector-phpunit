@@ -13,6 +13,7 @@ use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Foreach_;
 use PhpParser\NodeVisitor;
 use PHPStan\Type\ObjectType;
+use Rector\PHPUnit\CodeQuality\NodeAnalyser\LaterAssertInstanceOfFinder;
 use Rector\PHPUnit\CodeQuality\NodeAnalyser\NullableObjectAssignCollector;
 use Rector\PHPUnit\CodeQuality\NodeFactory\AssertMethodCallFactory;
 use Rector\PHPUnit\CodeQuality\TypeAnalyzer\MethodCallParameterTypeResolver;
@@ -34,6 +35,7 @@ final class AddInstanceofAssertForNullableArgumentRector extends AbstractRector
         private readonly TestsNodeAnalyzer $testsNodeAnalyzer,
         private readonly NullableObjectAssignCollector $nullableObjectAssignCollector,
         private readonly AssertMethodCallFactory $assertMethodCallFactory,
+        private readonly LaterAssertInstanceOfFinder $laterAssertInstanceOfFinder,
         private readonly MethodCallParameterTypeResolver $methodCallParameterTypeResolver,
         private readonly AssertCallAnalyzer $assertCallAnalyzer,
     ) {
@@ -129,9 +131,15 @@ CODE_SAMPLE
         }
 
         $hasChanged = false;
-        $variableNameToTypeCollection = $this->nullableObjectAssignCollector->collect($node);
+        if ($this->nullableObjectAssignCollector->collect($node)->isEmpty()) {
+            return null;
+        }
+
+        // filled on the go, so each assign is asserted only once
+        $variableNameToTypeCollection = new VariableNameToTypeCollection([]);
 
         $next = 0;
+        $duplicatedAsserts = [];
         foreach ($node->stmts as $key => $stmt) {
             // already asserted in a previous run? drop the variable to keep the rule idempotent
             $assertedVariableName = $this->matchAssertInstanceOfVariableName($stmt);
@@ -153,6 +161,8 @@ CODE_SAMPLE
                 $variableNameToTypeCollection
             );
 
+            $this->nullableObjectAssignCollector->refreshByAssign($stmt, $variableNameToTypeCollection);
+
             if (! $matchedNullableVariableNameToType instanceof VariableNameToType) {
                 continue;
             }
@@ -162,6 +172,16 @@ CODE_SAMPLE
                 $matchedNullableVariableNameToType
             );
             array_splice($node->stmts, $key + $next, 0, [$assertInstanceOfExpression]);
+
+            // the same assert below is now redundant, e.g. added by another rule
+            $duplicatedAssert = $this->laterAssertInstanceOfFinder->find(
+                $node->stmts,
+                $key + $next + 1,
+                $matchedNullableVariableNameToType
+            );
+            if ($duplicatedAssert instanceof Expression) {
+                $duplicatedAsserts[] = $duplicatedAssert;
+            }
 
             // remove variable name from nullable ones
             $hasChanged = true;
@@ -174,6 +194,13 @@ CODE_SAMPLE
 
         if (! $hasChanged) {
             return null;
+        }
+
+        if ($duplicatedAsserts !== []) {
+            $node->stmts = array_values(array_filter(
+                $node->stmts,
+                fn (Stmt $stmt): bool => ! in_array($stmt, $duplicatedAsserts, true)
+            ));
         }
 
         return $node;

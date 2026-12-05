@@ -27,6 +27,16 @@ final class VariableNameToTypeCollection
         return null;
     }
 
+    public function isEmpty(): bool
+    {
+        return $this->variableNameToType === [];
+    }
+
+    public function add(VariableNameToType $variableNameToType): void
+    {
+        $this->variableNameToType[] = $variableNameToType;
+    }
+
     public function remove(VariableNameToType $matchedNullableVariableNameToType): void
     {
         foreach ($this->variableNameToType as $key => $variableNamesToType) {
