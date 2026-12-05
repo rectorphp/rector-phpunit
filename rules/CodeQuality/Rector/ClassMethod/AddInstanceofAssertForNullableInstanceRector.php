@@ -12,6 +12,7 @@ use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Foreach_;
+use Rector\PHPUnit\CodeQuality\NodeAnalyser\LaterAssertInstanceOfFinder;
 use Rector\PHPUnit\CodeQuality\NodeAnalyser\NullableObjectAssignCollector;
 use Rector\PHPUnit\CodeQuality\NodeFactory\AssertMethodCallFactory;
 use Rector\PHPUnit\CodeQuality\TypeAnalyzer\SimpleTypeAnalyzer;
@@ -31,6 +32,7 @@ final class AddInstanceofAssertForNullableInstanceRector extends AbstractRector
         private readonly TestsNodeAnalyzer $testsNodeAnalyzer,
         private readonly NullableObjectAssignCollector $nullableObjectAssignCollector,
         private readonly AssertMethodCallFactory $assertMethodCallFactory,
+        private readonly LaterAssertInstanceOfFinder $laterAssertInstanceOfFinder,
     ) {
     }
 
@@ -117,6 +119,7 @@ CODE_SAMPLE
         $variableNameToTypeCollection = $this->nullableObjectAssignCollector->collect($node);
 
         $next = 0;
+        $duplicatedAsserts = [];
         foreach ($node->stmts as $key => $stmt) {
             // already asserted, e.g. in trait, where $this is not known as TestCase so the type is not narrowed
             $assertedVariableName = $this->matchAssertInstanceOfVariableName($stmt);
@@ -145,6 +148,16 @@ CODE_SAMPLE
                 );
                 array_splice($node->stmts, $key + $next, 0, [$assertInstanceOfExpression]);
 
+                // the same assert below is now redundant, e.g. added by another rule
+                $duplicatedAssert = $this->laterAssertInstanceOfFinder->find(
+                    $node->stmts,
+                    $key + $next + 1,
+                    $matchedNullableVariableNameToType
+                );
+                if ($duplicatedAssert instanceof Expression) {
+                    $duplicatedAsserts[] = $duplicatedAssert;
+                }
+
                 $hasChanged = true;
 
                 // from now on, the variable is not nullable, remove to avoid double asserts
@@ -156,6 +169,13 @@ CODE_SAMPLE
 
         if (! $hasChanged) {
             return null;
+        }
+
+        if ($duplicatedAsserts !== []) {
+            $node->stmts = array_values(array_filter(
+                $node->stmts,
+                fn (Stmt $stmt): bool => ! in_array($stmt, $duplicatedAsserts, true)
+            ));
         }
 
         return $node;
