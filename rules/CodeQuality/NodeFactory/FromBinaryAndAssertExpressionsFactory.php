@@ -19,6 +19,7 @@ use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Scalar\Int_;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\Expression;
+use Rector\NodeAnalyzer\ExprAnalyzer;
 use Rector\NodeNameResolver\NodeNameResolver;
 use Rector\PhpParser\Node\NodeFactory;
 
@@ -27,6 +28,7 @@ final readonly class FromBinaryAndAssertExpressionsFactory
     public function __construct(
         private NodeFactory $nodeFactory,
         private NodeNameResolver $nodeNameResolver,
+        private ExprAnalyzer $exprAnalyzer,
     ) {
     }
 
@@ -127,11 +129,15 @@ final readonly class FromBinaryAndAssertExpressionsFactory
                     return [];
                 }
 
-                // create assertSame()
+                // create assertSame(), with yoda literal on the left as expected value
+                $isYoda = ! $this->exprAnalyzer->isDynamicExpr($expr->left) && $this->exprAnalyzer->isDynamicExpr(
+                    $expr->right
+                );
+
                 $assertMethodCalls[] = $this->createAssertMethodCall(
                     $isStaticClosure,
                     $expr instanceof Identical ? 'assertSame' : 'assertEquals',
-                    [$expr->right, $expr->left]
+                    $isYoda ? [$expr->left, $expr->right] : [$expr->right, $expr->left]
                 );
             } else {
                 // not supported expr
