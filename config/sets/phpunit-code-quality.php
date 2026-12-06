@@ -65,6 +65,8 @@ use Rector\PHPUnit\PHPUnit120\Rector\Property\MockObjectVarToStubRector;
 use Rector\PHPUnit\PHPUnit60\Rector\MethodCall\GetMockBuilderGetMockToCreateMockRector;
 use Rector\PHPUnit\PHPUnit90\Rector\MethodCall\ReplaceAtMethodWithDesiredMatcherRector;
 use Rector\Privatization\Rector\Class_\FinalizeTestCaseClassRector;
+use Rector\TypeDeclaration\Rector\Class_\ReturnTypeFromMockObjectRector;
+use Rector\TypeDeclaration\Rector\Class_\TypedPropertyFromCreateMockAssignRector;
 
 return static function (RectorConfig $rectorConfig): void {
     $rectorConfig->rules([
@@ -97,6 +99,8 @@ return static function (RectorConfig $rectorConfig): void {
         AddParamTypeFromDependsRector::class,
         AddReturnTypeToDependedRector::class,
         ScalarArgumentToExpectedParamTypeRector::class,
+        ReturnTypeFromMockObjectRector::class,
+        TypedPropertyFromCreateMockAssignRector::class,
 
         NarrowUnusedSetUpDefinedPropertyRector::class,
 
