@@ -132,6 +132,10 @@ CODE_SAMPLE
             return null;
         }
 
+        if ($withConsecutiveMethodCall->isFirstClassCallable()) {
+            return null;
+        }
+
         if ($this->methodCallNodeFinder->hasByNames($node, ['willReturnMap', 'will'])) {
             return null;
         }
