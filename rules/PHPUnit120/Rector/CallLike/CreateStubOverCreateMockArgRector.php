@@ -248,6 +248,11 @@ CODE_SAMPLE
                 continue;
             }
 
+            // the mock can be configured in a helper method, e.g. $this->expectSomething($mock)
+            if ($this->isConfiguredInLocalMethod($assign->var, $classMethod)) {
+                continue;
+            }
+
             $createMockMethodCall->name = new Identifier('createStub');
             $hasChanged = true;
         }
@@ -326,6 +331,88 @@ CODE_SAMPLE
                     fn (Node $node): bool => $node instanceof Variable && $this->isName($node, $parameterName)
                 ) instanceof Node
         );
+    }
+
+    private function isConfiguredInLocalMethod(Expr $expr, ClassMethod $classMethod): bool
+    {
+        if (! $expr instanceof Variable) {
+            return false;
+        }
+
+        $variableName = $this->getName($expr);
+        if ($variableName === null) {
+            return true;
+        }
+
+        /** @var array<MethodCall|StaticCall> $callLikes */
+        $callLikes = $this->betterNodeFinder->findInstancesOfScoped(
+            (array) $classMethod->stmts,
+            [MethodCall::class, StaticCall::class]
+        );
+
+        foreach ($callLikes as $callLike) {
+            if ($callLike->isFirstClassCallable() || ! $this->isLocalCall($callLike)) {
+                continue;
+            }
+
+            foreach ($callLike->getArgs() as $key => $arg) {
+                if (! $arg->value instanceof Variable || ! $this->isName($arg->value, $variableName)) {
+                    continue;
+                }
+
+                $reflection = $this->reflectionResolver->resolveFunctionLikeReflectionFromCall($callLike);
+                if (! $reflection instanceof MethodReflection) {
+                    return true;
+                }
+
+                $localClassMethod = $this->astResolver->resolveClassMethod(
+                    $reflection->getDeclaringClass()
+                        ->getName(),
+                    $reflection->getName()
+                );
+                if (! $localClassMethod instanceof ClassMethod) {
+                    return true;
+                }
+
+                $parametersAcceptor = ParametersAcceptorSelectorVariantsWrapper::select(
+                    $reflection,
+                    $callLike,
+                    ScopeFetcher::fetch($callLike)
+                );
+
+                $parameter = $this->matchParameter($parametersAcceptor, $arg, $key);
+                if (! $parameter instanceof ParameterReflection || $parameter->isVariadic()) {
+                    return true;
+                }
+
+                if ($this->isCalledOn($parameter->getName(), $localClassMethod)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private function isCalledOn(string $variableName, ClassMethod $classMethod): bool
+    {
+        /** @var MethodCall[] $methodCalls */
+        $methodCalls = $this->betterNodeFinder->findInstanceOf((array) $classMethod->stmts, MethodCall::class);
+
+        return array_any(
+            $methodCalls,
+            fn (MethodCall $methodCall): bool => $methodCall->var instanceof Variable
+                && $this->isName($methodCall->var, $variableName)
+        );
+    }
+
+    private function isLocalCall(MethodCall|StaticCall $callLike): bool
+    {
+        if ($callLike instanceof MethodCall) {
+            return $this->isName($callLike->var, 'this');
+        }
+
+        return $this->isNames($callLike->class, ['self', 'static', 'parent']);
     }
 
     private function isPropertyAssignVar(Expr $expr): bool
