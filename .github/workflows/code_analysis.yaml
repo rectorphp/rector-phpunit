@@ -37,6 +37,10 @@ jobs:
                         run: vendor/bin/phpunit
 
                     -
+                        name: 'No duplicated fixtures'
+                        run: php scripts/no-duplicated-fixtures.php
+
+                    -
                         name: 'Bench'
                         run: php bench/does_not_perform_assertion_lifecycle_bench.php
 
