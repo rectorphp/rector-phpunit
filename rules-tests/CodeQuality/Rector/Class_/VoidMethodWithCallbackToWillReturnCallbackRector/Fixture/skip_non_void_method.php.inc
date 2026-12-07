@@ -11,8 +11,8 @@ final class SkipNonVoidMethod extends TestCase
     {
         $this->createMock(SomeEntityManager::class)
             ->method('count')
-            ->willReturnCallback(function ($name) {
-                return 100;
-            });
+            ->with($this->callback(function ($name) {
+                return true;
+            }));
     }
 }

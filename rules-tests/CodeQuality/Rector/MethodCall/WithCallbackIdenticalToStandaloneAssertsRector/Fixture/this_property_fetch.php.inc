@@ -4,7 +4,7 @@ namespace Rector\PHPUnit\Tests\CodeQuality\Rector\MethodCall\WithCallbackIdentic
 
 use PHPUnit\Framework\TestCase;
 
-final class SkipThis extends TestCase
+final class ThisPropertyFetch extends TestCase
 {
     private $expectedValue;
 
@@ -29,7 +29,7 @@ namespace Rector\PHPUnit\Tests\CodeQuality\Rector\MethodCall\WithCallbackIdentic
 
 use PHPUnit\Framework\TestCase;
 
-final class SkipThis extends TestCase
+final class ThisPropertyFetch extends TestCase
 {
     private $expectedValue;
 
