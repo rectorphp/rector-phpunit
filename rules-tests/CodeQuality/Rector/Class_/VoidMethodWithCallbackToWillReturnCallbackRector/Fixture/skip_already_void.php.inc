@@ -11,8 +11,8 @@ final class SkipAlreadyVoid extends TestCase
     {
         $this->createMock(SomeEntityManager::class)
             ->method('persist')
-            ->willReturnCallback(function ($entity): void {
+            ->with($this->callback(function ($entity): void {
                 echo $entity;
-            });
+            }));
     }
 }

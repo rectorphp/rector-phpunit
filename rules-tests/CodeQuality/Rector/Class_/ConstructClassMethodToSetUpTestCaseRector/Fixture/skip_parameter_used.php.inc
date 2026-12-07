@@ -4,7 +4,7 @@ namespace Rector\PHPUnit\Tests\CodeQuality\Rector\Class_\ConstructClassMethodToS
 
 use PHPUnit\Framework\TestCase;
 
-final class SkipParameterUsed extends TestCase
+final class SkipParameterUsedTest extends TestCase
 {
     public function __construct($param)
     {
