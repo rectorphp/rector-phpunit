@@ -25,8 +25,8 @@ final class MyTest2 extends TestCase
 {
     public function test()
     {
-        $this->assertContains($foo, $this->bar->toArray());
-        $this->assertContains($foo, $this->bar->toArray());
+        $this->assertContainsEquals($foo, $this->bar->toArray());
+        $this->assertContainsEquals($foo, $this->bar->toArray());
     }
 }
 
