@@ -51,7 +51,7 @@ final class MyTest extends Testing
         $this->assertNan('...');
         $this->assertNotNull('...');
         $this->assertIsWritable('...');
-        $this->assertNotContains('...', ['...'], 'argument');
+        $this->assertNotContainsEquals('...', ['...'], 'argument');
         $this->assertInstanceOf('Foo', $anything, 'argument');
     }
 }
