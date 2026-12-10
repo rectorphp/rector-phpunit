@@ -144,7 +144,7 @@ CODE_SAMPLE
             return false;
         }
 
-        if ($methodCall->isFirstClassCallable()) {
+        if ($methodCall->isPartialFunctionApplication()) {
             return false;
         }
 

@@ -216,7 +216,7 @@ CODE_SAMPLE
 
             $propertyFetchesMethodCalls = [];
             foreach ($methodCalls as $methodCall) {
-                if ($methodCall->isFirstClassCallable()) {
+                if ($methodCall->isPartialFunctionApplication()) {
                     continue;
                 }
 

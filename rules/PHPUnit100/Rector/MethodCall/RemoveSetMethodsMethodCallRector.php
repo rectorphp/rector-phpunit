@@ -97,7 +97,7 @@ CODE_SAMPLE
             return null;
         }
 
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
 
@@ -166,7 +166,7 @@ CODE_SAMPLE
      */
     private function resolveSetMethodNames(MethodCall $setMethodsMethodCall): array
     {
-        if ($setMethodsMethodCall->isFirstClassCallable()) {
+        if ($setMethodsMethodCall->isPartialFunctionApplication()) {
             return [];
         }
 
@@ -186,7 +186,7 @@ CODE_SAMPLE
 
         while ($parentMethodCall instanceof MethodCall) {
             if ($this->isName($parentMethodCall->name, 'getMockBuilder')) {
-                if ($parentMethodCall->isFirstClassCallable()) {
+                if ($parentMethodCall->isPartialFunctionApplication()) {
                     return null;
                 }
 

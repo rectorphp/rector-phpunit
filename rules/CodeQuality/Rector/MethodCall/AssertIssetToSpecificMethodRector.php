@@ -76,7 +76,7 @@ final class AssertIssetToSpecificMethodRector extends AbstractRector
             return null;
         }
 
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
 

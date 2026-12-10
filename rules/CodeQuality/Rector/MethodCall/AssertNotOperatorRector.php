@@ -63,7 +63,7 @@ final class AssertNotOperatorRector extends AbstractRector
             return null;
         }
 
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
 

@@ -136,7 +136,7 @@ CODE_SAMPLE
             $propertyNameToMockedTypes,
             $currentClassReflection
         ): null {
-            if (! $subNode instanceof MethodCall || $subNode->isFirstClassCallable()) {
+            if (! $subNode instanceof MethodCall || $subNode->isPartialFunctionApplication()) {
                 return null;
             }
 

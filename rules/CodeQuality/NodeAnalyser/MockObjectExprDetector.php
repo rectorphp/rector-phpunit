@@ -141,7 +141,7 @@ final readonly class MockObjectExprDetector
                 return true;
             }
 
-            if ($methodCall->isFirstClassCallable()) {
+            if ($methodCall->isPartialFunctionApplication()) {
                 continue;
             }
 
@@ -325,7 +325,7 @@ final readonly class MockObjectExprDetector
 
     private function isAnyInvokedCount(MethodCall $methodCall): bool
     {
-        if ($methodCall->isFirstClassCallable()) {
+        if ($methodCall->isPartialFunctionApplication()) {
             return false;
         }
 

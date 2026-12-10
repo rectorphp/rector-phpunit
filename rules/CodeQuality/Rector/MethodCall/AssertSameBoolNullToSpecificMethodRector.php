@@ -66,7 +66,7 @@ final class AssertSameBoolNullToSpecificMethodRector extends AbstractRector
             return null;
         }
 
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
 

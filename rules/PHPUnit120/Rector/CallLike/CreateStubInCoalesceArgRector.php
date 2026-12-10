@@ -101,7 +101,7 @@ CODE_SAMPLE
         }
 
         $hasChanges = false;
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
 

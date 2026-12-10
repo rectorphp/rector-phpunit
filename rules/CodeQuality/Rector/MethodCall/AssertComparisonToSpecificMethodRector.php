@@ -89,7 +89,7 @@ final class AssertComparisonToSpecificMethodRector extends AbstractRector
             return null;
         }
 
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
 

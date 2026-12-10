@@ -243,7 +243,7 @@ CODE_SAMPLE
             [MethodCall::class, StaticCall::class, New_::class]
         );
 
-        return array_filter($callLikes, fn (CallLike $callLike): bool => ! $callLike->isFirstClassCallable());
+        return array_filter($callLikes, fn (CallLike $callLike): bool => ! $callLike->isPartialFunctionApplication());
     }
 
     private function isUsedInClosure(ClassMethod|Foreach_ $stmtsAware, string $variableName): bool

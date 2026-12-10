@@ -132,7 +132,7 @@ CODE_SAMPLE
             return null;
         }
 
-        if ($withConsecutiveMethodCall->isFirstClassCallable()) {
+        if ($withConsecutiveMethodCall->isPartialFunctionApplication()) {
             return null;
         }
 

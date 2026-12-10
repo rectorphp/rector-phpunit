@@ -108,7 +108,7 @@ final class AssertContainsOnlyMethodCallRector extends AbstractRector implements
      */
     public function refactor(Node $node): Node|null
     {
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
 

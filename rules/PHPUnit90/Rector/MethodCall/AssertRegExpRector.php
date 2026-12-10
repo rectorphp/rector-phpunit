@@ -105,7 +105,7 @@ final class AssertRegExpRector extends AbstractRector implements ComposerPackage
                 continue;
             }
 
-            if ($stmt->expr->isFirstClassCallable()) {
+            if ($stmt->expr->isPartialFunctionApplication()) {
                 continue;
             }
 
@@ -124,7 +124,7 @@ final class AssertRegExpRector extends AbstractRector implements ComposerPackage
                 continue;
             }
 
-            if ($secondArgumentValue->isFirstClassCallable()) {
+            if ($secondArgumentValue->isPartialFunctionApplication()) {
                 continue;
             }
 

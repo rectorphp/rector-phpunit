@@ -122,7 +122,7 @@ CODE_SAMPLE
         string $exceptionClass,
         string $explicitMethod
     ): null|MethodCall|StaticCall {
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
 

@@ -163,7 +163,7 @@ CODE_SAMPLE
             return true;
         }
 
-        if ($callLike->isFirstClassCallable()) {
+        if ($callLike->isPartialFunctionApplication()) {
             return true;
         }
 

@@ -11,7 +11,7 @@ final class ArgumentMover
 {
     public function removeFirstArg(MethodCall|StaticCall $node): void
     {
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return;
         }
 

@@ -108,7 +108,7 @@ final class AssertIsTypeMethodCallRector extends AbstractRector implements Compo
      */
     public function refactor(Node $node): Node|null
     {
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
 
