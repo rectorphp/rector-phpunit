@@ -99,7 +99,7 @@ CODE_SAMPLE
             return $this->refactorArrayItem($node);
         }
 
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
 
@@ -136,7 +136,7 @@ CODE_SAMPLE
             return null;
         }
 
-        if ($methodCall->isFirstClassCallable()) {
+        if ($methodCall->isPartialFunctionApplication()) {
             return null;
         }
 

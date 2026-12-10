@@ -203,7 +203,7 @@ CODE_SAMPLE
             return null;
         }
 
-        if ($call->isFirstClassCallable()) {
+        if ($call->isPartialFunctionApplication()) {
             return null;
         }
 

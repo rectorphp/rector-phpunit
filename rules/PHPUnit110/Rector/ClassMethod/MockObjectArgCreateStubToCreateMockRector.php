@@ -181,7 +181,7 @@ CODE_SAMPLE
         );
 
         foreach ($callLikes as $callLike) {
-            if ($callLike->isFirstClassCallable()) {
+            if ($callLike->isPartialFunctionApplication()) {
                 continue;
             }
 

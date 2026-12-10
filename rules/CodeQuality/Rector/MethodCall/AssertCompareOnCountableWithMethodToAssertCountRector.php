@@ -68,7 +68,7 @@ final class AssertCompareOnCountableWithMethodToAssertCountRector extends Abstra
             return null;
         }
 
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
 

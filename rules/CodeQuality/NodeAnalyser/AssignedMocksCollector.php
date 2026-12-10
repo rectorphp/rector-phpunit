@@ -89,7 +89,7 @@ final readonly class AssignedMocksCollector
             return null;
         }
 
-        if ($methodCall->isFirstClassCallable()) {
+        if ($methodCall->isPartialFunctionApplication()) {
             return null;
         }
 

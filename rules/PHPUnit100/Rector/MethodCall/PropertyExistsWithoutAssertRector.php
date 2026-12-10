@@ -96,7 +96,7 @@ CODE_SAMPLE
             return null;
         }
 
-        if ($node->isFirstClassCallable() || ! isset($node->getArgs()[0], $node->getArgs()[1])) {
+        if ($node->isPartialFunctionApplication() || ! isset($node->getArgs()[0], $node->getArgs()[1])) {
             return null;
         }
 

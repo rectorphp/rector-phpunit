@@ -45,7 +45,7 @@ final readonly class ExpectsMethodCallDecorator
                 return null;
             }
 
-            if ($node->isFirstClassCallable()) {
+            if ($node->isPartialFunctionApplication()) {
                 return null;
             }
 

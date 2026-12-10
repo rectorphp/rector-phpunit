@@ -90,7 +90,7 @@ CODE_SAMPLE
         }
 
         $methodCall = $node->expr;
-        if ($methodCall->isFirstClassCallable()) {
+        if ($methodCall->isPartialFunctionApplication()) {
             return null;
         }
 

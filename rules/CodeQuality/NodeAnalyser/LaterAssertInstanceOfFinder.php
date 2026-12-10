@@ -67,7 +67,7 @@ final readonly class LaterAssertInstanceOfFinder
             return false;
         }
 
-        if ($call->isFirstClassCallable()) {
+        if ($call->isPartialFunctionApplication()) {
             return false;
         }
 

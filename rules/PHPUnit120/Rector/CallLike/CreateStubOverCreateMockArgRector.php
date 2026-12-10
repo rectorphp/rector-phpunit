@@ -127,7 +127,7 @@ CODE_SAMPLE
 
         $hasChanges = false;
 
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
 
@@ -351,7 +351,7 @@ CODE_SAMPLE
         );
 
         foreach ($callLikes as $callLike) {
-            if ($callLike->isFirstClassCallable() || ! $this->isLocalCall($callLike)) {
+            if ($callLike->isPartialFunctionApplication() || ! $this->isLocalCall($callLike)) {
                 continue;
             }
 

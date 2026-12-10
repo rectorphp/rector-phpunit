@@ -30,7 +30,7 @@ final readonly class PropertyFetchUsageFinder
         $propertyFetchesInNewArgs = [];
 
         foreach ($callLikes as $callLike) {
-            if ($callLike->isFirstClassCallable()) {
+            if ($callLike->isPartialFunctionApplication()) {
                 continue;
             }
 

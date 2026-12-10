@@ -71,7 +71,7 @@ final class AssertFalseStrposToContainsRector extends AbstractRector
             return null;
         }
 
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
 

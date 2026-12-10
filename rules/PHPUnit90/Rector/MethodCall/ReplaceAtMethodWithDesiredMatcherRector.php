@@ -221,7 +221,7 @@ CODE_SAMPLE
 
         $current = $methodCall;
         while ($current instanceof MethodCall && ! $this->isName($current->name, 'expects')) {
-            if ($current->isFirstClassCallable()) {
+            if ($current->isPartialFunctionApplication()) {
                 return null;
             }
 
@@ -240,7 +240,7 @@ CODE_SAMPLE
         }
 
         // a property mock may get more expectations in setUp() or another helper
-        if (! $current instanceof MethodCall || ! $current->var instanceof Variable || ! $method instanceof String_ || $current->isFirstClassCallable()) {
+        if (! $current instanceof MethodCall || ! $current->var instanceof Variable || ! $method instanceof String_ || $current->isPartialFunctionApplication()) {
             return null;
         }
 
@@ -276,7 +276,7 @@ CODE_SAMPLE
             return null;
         }
 
-        if (! $this->isName($expr->name, 'at') || $expr->isFirstClassCallable()) {
+        if (! $this->isName($expr->name, 'at') || $expr->isPartialFunctionApplication()) {
             return null;
         }
 

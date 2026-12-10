@@ -102,7 +102,7 @@ final class AssertTrueFalseToSpecificMethodRector extends AbstractRector
             return null;
         }
 
-        if ($node->isFirstClassCallable()) {
+        if ($node->isPartialFunctionApplication()) {
             return null;
         }
 
@@ -206,7 +206,7 @@ final class AssertTrueFalseToSpecificMethodRector extends AbstractRector
      */
     private function hasUnmovableArgs(FuncCall $funcCall): bool
     {
-        if ($funcCall->isFirstClassCallable()) {
+        if ($funcCall->isPartialFunctionApplication()) {
             return true;
         }
 
