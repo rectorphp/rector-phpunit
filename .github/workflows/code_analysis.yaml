@@ -72,6 +72,9 @@ jobs:
                 with:
                     php-version: 8.4
                     coverage: none
+                    # to display warning when assert() is called, eg: on direct getArgs() on CallLike
+                    # and check against partial function application, eg: strlen(...) or pow(?, 2)
+                    ini-values: zend.assertions=1
 
             -   uses: "ramsey/composer-install@v2"
             -   run: ${{ matrix.actions.run }}
