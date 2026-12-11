@@ -9,7 +9,7 @@ final class CovertExternalStaticCall
     public function test()
     {
         $result = '...';
-        Assert::assertStringContainsString($result, 'expected');
+        Assert::assertSame($result, 'expected');
     }
 }
 
@@ -26,7 +26,7 @@ final class CovertExternalStaticCall
     public function test()
     {
         $result = '...';
-        Assert::assertStringContainsString('expected', $result);
+        Assert::assertSame('expected', $result);
     }
 }
 
