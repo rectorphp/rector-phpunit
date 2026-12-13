@@ -21,9 +21,6 @@ parameters:
     scanDirectories:
         - stubs
 
-    stubFiles:
-        - build/phpstan-stubs/CallLike.stub
-
     excludePaths:
         - */Source/*
         - *Source/*
