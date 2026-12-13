@@ -125,8 +125,8 @@ CODE_SAMPLE
             return null;
         }
 
-        $firstArg = $node->getArgs()[0];
-        $secondArg = $node->getArgs()[1];
+        $firstArg = $node->getRawArgs()[0];
+        $secondArg = $node->getRawArgs()[1];
 
         // named args keep their meaning regardless of position
         if ($firstArg->name instanceof Identifier || $secondArg->name instanceof Identifier) {
@@ -137,7 +137,7 @@ CODE_SAMPLE
             return null;
         }
 
-        $oldArgs = $node->getArgs();
+        $oldArgs = $node->getRawArgs();
         // flip args
         [$oldArgs[0], $oldArgs[1]] = [$oldArgs[1], $oldArgs[0]];
 

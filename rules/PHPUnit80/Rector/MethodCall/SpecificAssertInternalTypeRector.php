@@ -115,7 +115,7 @@ CODE_SAMPLE
             return null;
         }
 
-        $typeNode = $node->getArgs()[0]
+        $typeNode = $node->getRawArgs()[0]
             ->value;
         if (! $typeNode instanceof String_) {
             return null;

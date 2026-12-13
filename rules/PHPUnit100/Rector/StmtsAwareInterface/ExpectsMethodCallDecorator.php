@@ -49,7 +49,7 @@ final readonly class ExpectsMethodCallDecorator
                 return null;
             }
 
-            $firstArg = $node->getArgs()[0];
+            $firstArg = $node->getRawArgs()[0];
             if (! $firstArg->value instanceof MethodCall && ! $firstArg->value instanceof StaticCall) {
                 return null;
             }

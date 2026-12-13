@@ -103,7 +103,7 @@ CODE_SAMPLE
             }
 
             $hasChanged = true;
-            return $this->nodeFactory->createMethodCall('this', $methodName, $node->getArgs());
+            return $this->nodeFactory->createMethodCall('this', $methodName, $node->getRawArgs());
         });
 
         if ($hasChanged) {

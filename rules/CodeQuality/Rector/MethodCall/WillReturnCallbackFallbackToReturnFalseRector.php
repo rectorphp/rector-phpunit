@@ -114,11 +114,11 @@ CODE_SAMPLE
             return null;
         }
 
-        if (count($node->getArgs()) !== 1) {
+        if (count($node->getRawArgs()) !== 1) {
             return null;
         }
 
-        $closure = $node->getArgs()[0]
+        $closure = $node->getRawArgs()[0]
             ->value;
         if (! $closure instanceof Closure) {
             return null;

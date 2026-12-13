@@ -67,7 +67,7 @@ final class AssertNotOperatorRector extends AbstractRector
             return null;
         }
 
-        $firstArgumentValue = $node->getArgs()[0]
+        $firstArgumentValue = $node->getRawArgs()[0]
             ->value;
         if (! $firstArgumentValue instanceof BooleanNot) {
             return null;
@@ -75,7 +75,7 @@ final class AssertNotOperatorRector extends AbstractRector
 
         $this->identifierManipulator->renameNodeWithMap($node, self::RENAME_METHODS_MAP);
 
-        $oldArguments = $node->getArgs();
+        $oldArguments = $node->getRawArgs();
 
         /** @var BooleanNot $negation */
         $negation = $oldArguments[0]->value;

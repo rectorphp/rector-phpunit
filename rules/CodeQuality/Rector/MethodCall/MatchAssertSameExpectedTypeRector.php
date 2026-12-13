@@ -93,18 +93,18 @@ CODE_SAMPLE
             return null;
         }
 
-        if (count($node->getArgs()) < 2) {
+        if (count($node->getRawArgs()) < 2) {
             return null;
         }
 
-        $expectedArg = $node->getArgs()[0];
+        $expectedArg = $node->getRawArgs()[0];
         if (! $expectedArg->value instanceof String_ && ! $expectedArg->value instanceof Int_) {
             return null;
         }
 
         $expectedType = $this->getType($expectedArg->value);
 
-        $variableExpr = $node->getArgs()[1]
+        $variableExpr = $node->getRawArgs()[1]
             ->value;
 
         if ($variableExpr instanceof MethodCall || $variableExpr instanceof StaticCall) {

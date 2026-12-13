@@ -99,7 +99,7 @@ final class AssertEqualsToSameRector extends AbstractRector
             return null;
         }
 
-        $args = $node->getArgs();
+        $args = $node->getRawArgs();
         if (! isset($args[0], $args[1])) {
             return null;
         }

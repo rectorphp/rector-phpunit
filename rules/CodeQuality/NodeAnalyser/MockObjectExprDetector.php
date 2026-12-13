@@ -146,7 +146,7 @@ final readonly class MockObjectExprDetector
             }
 
             // check if variable is passed as arg to a method that declares MockObject type parameter
-            foreach ($methodCall->getArgs() as $argIndex => $arg) {
+            foreach ($methodCall->getRawArgs() as $argIndex => $arg) {
                 if (! $arg->value instanceof Variable) {
                     continue;
                 }
@@ -329,7 +329,7 @@ final readonly class MockObjectExprDetector
             return false;
         }
 
-        $firstArg = $methodCall->getArgs()[0] ?? null;
+        $firstArg = $methodCall->getRawArgs()[0] ?? null;
         if ($firstArg === null) {
             return false;
         }

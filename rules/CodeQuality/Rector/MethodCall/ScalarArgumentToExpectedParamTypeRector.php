@@ -167,7 +167,7 @@ CODE_SAMPLE
             return true;
         }
 
-        if ($callLike->getArgs() === []) {
+        if ($callLike->getRawArgs() === []) {
             return true;
         }
 

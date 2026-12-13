@@ -149,7 +149,7 @@ CODE_SAMPLE
         }
 
         // count values in will map arg
-        $willReturnMapArg = $methodCall->getArgs()[0] ?? null;
+        $willReturnMapArg = $methodCall->getRawArgs()[0] ?? null;
         if (! $willReturnMapArg instanceof Arg) {
             return false;
         }

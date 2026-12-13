@@ -116,7 +116,7 @@ final class AssertIsTypeMethodCallRector extends AbstractRector implements Compo
             return null;
         }
 
-        if (count($node->getArgs()) !== 1) {
+        if (count($node->getRawArgs()) !== 1) {
             return null;
         }
 

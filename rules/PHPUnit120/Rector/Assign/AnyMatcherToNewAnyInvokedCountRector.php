@@ -98,7 +98,7 @@ CODE_SAMPLE
             return null;
         }
 
-        if ($methodCall->getArgs() !== []) {
+        if ($methodCall->getRawArgs() !== []) {
             return null;
         }
 

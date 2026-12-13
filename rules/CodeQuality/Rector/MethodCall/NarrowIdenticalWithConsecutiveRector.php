@@ -102,7 +102,7 @@ CODE_SAMPLE
             return null;
         }
 
-        $firstArg = $node->getArgs()[0];
+        $firstArg = $node->getRawArgs()[0];
 
         // skip as most likely nested array of unique values
         if ($firstArg->unpack) {
@@ -110,7 +110,7 @@ CODE_SAMPLE
         }
 
         // skip new object instances, as each creates a fresh instance with possible property dependency
-        if ($this->betterNodeFinder->hasInstancesOf($node->getArgs(), [New_::class])) {
+        if ($this->betterNodeFinder->hasInstancesOf($node->getRawArgs(), [New_::class])) {
             return null;
         }
 

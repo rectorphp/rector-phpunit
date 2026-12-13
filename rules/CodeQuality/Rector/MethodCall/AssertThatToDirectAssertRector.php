@@ -96,7 +96,7 @@ CODE_SAMPLE
             return null;
         }
 
-        $secondArg = $node->getArgs()[1];
+        $secondArg = $node->getRawArgs()[1];
         if (! $secondArg->value instanceof MethodCall) {
             return null;
         }

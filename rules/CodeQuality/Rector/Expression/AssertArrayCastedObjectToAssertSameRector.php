@@ -103,7 +103,7 @@ CODE_SAMPLE
             return null;
         }
 
-        $args = $methodCall->getArgs();
+        $args = $methodCall->getRawArgs();
         $firstArg = $args[0];
         if (! $firstArg->value instanceof Node\Expr\Array_) {
             return null;

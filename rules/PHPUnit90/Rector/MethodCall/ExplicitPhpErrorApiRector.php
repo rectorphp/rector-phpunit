@@ -126,11 +126,11 @@ CODE_SAMPLE
             return null;
         }
 
-        if (! isset($node->getArgs()[0])) {
+        if (! isset($node->getRawArgs()[0])) {
             return null;
         }
 
-        $firstArg = $node->getArgs()[0];
+        $firstArg = $node->getRawArgs()[0];
 
         if (! $this->isClassConstReference($firstArg->value, $exceptionClass)) {
             return null;

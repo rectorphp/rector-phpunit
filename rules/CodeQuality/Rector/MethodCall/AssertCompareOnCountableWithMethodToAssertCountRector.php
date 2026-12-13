@@ -72,7 +72,7 @@ final class AssertCompareOnCountableWithMethodToAssertCountRector extends Abstra
             return null;
         }
 
-        $assertArgs = $node->getArgs();
+        $assertArgs = $node->getRawArgs();
         if (count($assertArgs) < 2) {
             return null;
         }

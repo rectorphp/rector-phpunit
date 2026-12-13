@@ -102,22 +102,22 @@ CODE_SAMPLE
             return null;
         }
 
-        if (count($node->getArgs()) < 2) {
+        if (count($node->getRawArgs()) < 2) {
             return null;
         }
 
         // when second argument is string: do nothing
-        $secondArgType = $this->getType($node->getArgs()[1]->value);
+        $secondArgType = $this->getType($node->getRawArgs()[1]->value);
         if ($secondArgType instanceof StringType) {
             return null;
         }
 
         // when less then 5 arguments given: do nothing
-        if (! isset($node->getArgs()[4])) {
+        if (! isset($node->getRawArgs()[4])) {
             return null;
         }
 
-        $fourthArg = $node->getArgs()[4];
+        $fourthArg = $node->getRawArgs()[4];
 
         // when 5th argument check identity is true: do nothing
         if ($this->valueResolver->isValue($fourthArg->value, true)) {

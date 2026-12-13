@@ -207,7 +207,7 @@ CODE_SAMPLE
             return null;
         }
 
-        $args = $call->getArgs();
+        $args = $call->getRawArgs();
         if (! isset($args[1]) || ! $args[1]->value instanceof Variable) {
             return null;
         }

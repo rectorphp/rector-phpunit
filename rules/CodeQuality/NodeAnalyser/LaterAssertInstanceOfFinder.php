@@ -71,7 +71,7 @@ final readonly class LaterAssertInstanceOfFinder
             return false;
         }
 
-        $args = $call->getArgs();
+        $args = $call->getRawArgs();
         if (! isset($args[1]) || ! $args[1]->value instanceof Variable) {
             return false;
         }

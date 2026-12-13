@@ -103,7 +103,7 @@ CODE_SAMPLE
             return null;
         }
 
-        foreach ($node->getArgs() as $arg) {
+        foreach ($node->getRawArgs() as $arg) {
             $firstArg = $this->matchCreateMockMethodCallArg($arg->value);
             if (! $firstArg instanceof Arg) {
                 continue;
@@ -140,7 +140,7 @@ CODE_SAMPLE
             return null;
         }
 
-        return $methodCall->getArgs()[0];
+        return $methodCall->getRawArgs()[0];
     }
 
     private function refactorArrayItem(ArrayItem $arrayItem): ?ArrayItem

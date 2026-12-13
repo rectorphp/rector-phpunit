@@ -185,7 +185,7 @@ CODE_SAMPLE
                 continue;
             }
 
-            foreach ($callLike->getArgs() as $argIndex => $arg) {
+            foreach ($callLike->getRawArgs() as $argIndex => $arg) {
                 if (! $arg->value instanceof Variable) {
                     continue;
                 }

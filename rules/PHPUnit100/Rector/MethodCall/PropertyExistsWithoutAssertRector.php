@@ -96,16 +96,16 @@ CODE_SAMPLE
             return null;
         }
 
-        if ($node->isPartialFunctionApplication() || ! isset($node->getArgs()[0], $node->getArgs()[1])) {
+        if ($node->isPartialFunctionApplication() || ! isset($node->getRawArgs()[0], $node->getRawArgs()[1])) {
             return null;
         }
 
-        $firstNode = new Arg($node->getArgs()[0]->value);
+        $firstNode = new Arg($node->getRawArgs()[0]->value);
 
-        if ($node->getArgs()[1]->value instanceof ClassConstFetch) {
-            $secondNode = $node->getArgs()[1];
+        if ($node->getRawArgs()[1]->value instanceof ClassConstFetch) {
+            $secondNode = $node->getRawArgs()[1];
         } else {
-            $secondNode = new Arg($node->getArgs()[1]->value);
+            $secondNode = new Arg($node->getRawArgs()[1]->value);
         }
 
         $funcCall = new FuncCall(new Name('property_exists'), [$secondNode, $firstNode]);
@@ -113,7 +113,7 @@ CODE_SAMPLE
         $newArgs = $this->nodeFactory->createArgs([$funcCall]);
 
         unset($node->args[0], $node->args[1]);
-        $node->args = array_merge($newArgs, $node->getArgs());
+        $node->args = array_merge($newArgs, $node->getRawArgs());
 
         $this->identifierManipulator->renameNodeWithMap($node, $map);
 

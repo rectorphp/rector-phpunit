@@ -93,7 +93,7 @@ CODE_SAMPLE
 
         $hasChanged = false;
 
-        foreach ($node->getArgs() as $arg) {
+        foreach ($node->getRawArgs() as $arg) {
             $expectedExpr = $this->matchCallbackSoleAssertSameExpected($arg->value);
             if (! $expectedExpr instanceof Expr) {
                 continue;

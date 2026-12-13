@@ -100,11 +100,11 @@ CODE_SAMPLE
             return null;
         }
 
-        if (count($node->getArgs()) !== 1) {
+        if (count($node->getRawArgs()) !== 1) {
             return null;
         }
 
-        $firstArg = $node->getArgs()[0];
+        $firstArg = $node->getRawArgs()[0];
 
         $matchAndReturnMatch = $this->matchClosureSingleStmtMatch($firstArg->value);
         if (! $matchAndReturnMatch instanceof MatchAndReturnMatch) {

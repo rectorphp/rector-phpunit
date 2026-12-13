@@ -170,7 +170,7 @@ CODE_SAMPLE
             return [];
         }
 
-        $firstArg = $setMethodsMethodCall->getArgs()[0];
+        $firstArg = $setMethodsMethodCall->getRawArgs()[0];
         $value = $this->valueResolver->getValue($firstArg->value);
 
         if (! is_array($value)) {
@@ -191,7 +191,7 @@ CODE_SAMPLE
                 }
 
                 // resolve mocked class name
-                $firstArg = $parentMethodCall->getArgs()[0];
+                $firstArg = $parentMethodCall->getRawArgs()[0];
 
                 return $this->valueResolver->getValue($firstArg->value);
             }
