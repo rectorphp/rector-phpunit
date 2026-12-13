@@ -74,7 +74,7 @@ CODE_SAMPLE
             return null;
         }
 
-        if (! $this->nodeComparator->areNodesEqual($node->valueVar, $expr->getRawArgs()[1]->value)) {
+        if (! $this->nodeComparator->areNodesEqual($node->valueVar, $expr->getArgs()[1]->value)) {
             return null;
         }
 
@@ -83,7 +83,7 @@ CODE_SAMPLE
             return null;
         }
 
-        $newArgs = [$expr->getRawArgs()[0], new Arg($node->expr)];
+        $newArgs = [$expr->getArgs()[0], new Arg($node->expr)];
 
         if ($expr instanceof StaticCall) {
             $staticCall = new StaticCall($expr->class, 'assertContainsOnlyInstancesOf', $newArgs);

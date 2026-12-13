@@ -81,7 +81,7 @@ CODE_SAMPLE
             return null;
         }
 
-        $secondArg = $node->getRawArgs()[1];
+        $secondArg = $node->getArgs()[1];
         $secondArgType = $this->getType($secondArg->value);
 
         if ($secondArgType->isString()->yes()) {

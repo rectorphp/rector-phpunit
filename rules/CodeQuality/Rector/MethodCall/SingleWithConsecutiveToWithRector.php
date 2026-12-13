@@ -94,7 +94,7 @@ CODE_SAMPLE
             return null;
         }
 
-        $firstArg = $node->getRawArgs()[0];
+        $firstArg = $node->getArgs()[0];
 
         // skip as multiple unique values
         if ($firstArg->unpack) {

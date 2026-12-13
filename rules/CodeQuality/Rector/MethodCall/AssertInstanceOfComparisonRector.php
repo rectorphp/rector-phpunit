@@ -88,7 +88,7 @@ final class AssertInstanceOfComparisonRector extends AbstractRector
             return null;
         }
 
-        $firstArgumentValue = $node->getRawArgs()[0]
+        $firstArgumentValue = $node->getArgs()[0]
             ->value;
         if (! $firstArgumentValue instanceof Instanceof_) {
             return null;

@@ -329,7 +329,7 @@ final readonly class MockObjectExprDetector
             return false;
         }
 
-        $firstArg = $methodCall->getRawArgs()[0] ?? null;
+        $firstArg = $methodCall->getArgs()[0] ?? null;
         if ($firstArg === null) {
             return false;
         }

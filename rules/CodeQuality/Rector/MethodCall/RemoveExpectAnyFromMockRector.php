@@ -98,7 +98,7 @@ CODE_SAMPLE
             return null;
         }
 
-        $onlyArgument = $node->getRawArgs()[0]
+        $onlyArgument = $node->getArgs()[0]
             ->value;
         if (! $this->isMethodCallOnVariableNamed($onlyArgument, 'this', 'any')) {
             return null;

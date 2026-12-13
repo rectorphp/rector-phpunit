@@ -107,17 +107,17 @@ CODE_SAMPLE
         }
 
         // when second argument is string: do nothing
-        $secondArgType = $this->getType($node->getRawArgs()[1]->value);
+        $secondArgType = $this->getType($node->getArgs()[1]->value);
         if ($secondArgType instanceof StringType) {
             return null;
         }
 
         // when less then 5 arguments given: do nothing
-        if (! isset($node->getRawArgs()[4])) {
+        if (! isset($node->getArgs()[4])) {
             return null;
         }
 
-        $fourthArg = $node->getRawArgs()[4];
+        $fourthArg = $node->getArgs()[4];
 
         // when 5th argument check identity is true: do nothing
         if ($this->valueResolver->isValue($fourthArg->value, true)) {

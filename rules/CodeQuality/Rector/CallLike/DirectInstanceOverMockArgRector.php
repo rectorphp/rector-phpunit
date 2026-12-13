@@ -140,7 +140,7 @@ CODE_SAMPLE
             return null;
         }
 
-        return $methodCall->getRawArgs()[0];
+        return $methodCall->getArgs()[0];
     }
 
     private function refactorArrayItem(ArrayItem $arrayItem): ?ArrayItem

@@ -102,7 +102,7 @@ CODE_SAMPLE
             return null;
         }
 
-        $firstArg = $node->getRawArgs()[0];
+        $firstArg = $node->getArgs()[0];
 
         // skip as most likely nested array of unique values
         if ($firstArg->unpack) {

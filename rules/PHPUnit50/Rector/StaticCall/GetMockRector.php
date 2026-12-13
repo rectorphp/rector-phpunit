@@ -104,7 +104,7 @@ CODE_SAMPLE
 
         // narrow args to one
         if (count($node->args) > 1) {
-            $node->args = [$node->getRawArgs()[0]];
+            $node->args = [$node->getArgs()[0]];
         }
 
         $node->name = new Identifier('createMock');

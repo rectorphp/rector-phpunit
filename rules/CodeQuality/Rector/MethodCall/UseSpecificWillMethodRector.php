@@ -100,7 +100,7 @@ CODE_SAMPLE
             return null;
         }
 
-        $firstArg = $node->getRawArgs()[0];
+        $firstArg = $node->getArgs()[0];
 
         // special case for new map
         if ($firstArg->value instanceof New_) {

@@ -87,7 +87,7 @@ CODE_SAMPLE
             return null;
         }
 
-        $firstArg = $node->getRawArgs()[0];
+        $firstArg = $node->getArgs()[0];
 
         if ($this->valueResolver->isTrue($firstArg->value)) {
             $this->argumentMover->removeFirstArg($node);

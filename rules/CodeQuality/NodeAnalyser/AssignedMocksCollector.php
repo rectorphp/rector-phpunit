@@ -93,6 +93,6 @@ final readonly class AssignedMocksCollector
             return null;
         }
 
-        return $methodCall->getRawArgs()[0];
+        return $methodCall->getArgs()[0];
     }
 }

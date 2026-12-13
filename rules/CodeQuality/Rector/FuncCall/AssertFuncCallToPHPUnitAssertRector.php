@@ -129,7 +129,7 @@ CODE_SAMPLE
                     return null;
                 }
 
-                $comparedExpr = $node->getRawArgs()[0]
+                $comparedExpr = $node->getArgs()[0]
                     ->value;
 
                 if ($comparedExpr instanceof Equal) {
@@ -176,8 +176,8 @@ CODE_SAMPLE
                 }
 
                 // is there a comment message
-                if (isset($node->getRawArgs()[1])) {
-                    $exprs[] = $node->getRawArgs()[1]->value;
+                if (isset($node->getArgs()[1])) {
+                    $exprs[] = $node->getArgs()[1]->value;
                 }
 
                 $hasChanged = true;

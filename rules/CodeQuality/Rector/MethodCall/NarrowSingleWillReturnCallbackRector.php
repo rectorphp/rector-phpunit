@@ -104,7 +104,7 @@ CODE_SAMPLE
             return null;
         }
 
-        $firstArg = $node->getRawArgs()[0];
+        $firstArg = $node->getArgs()[0];
 
         $matchAndReturnMatch = $this->matchClosureSingleStmtMatch($firstArg->value);
         if (! $matchAndReturnMatch instanceof MatchAndReturnMatch) {

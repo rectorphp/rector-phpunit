@@ -80,7 +80,7 @@ final class AssertIssetToSpecificMethodRector extends AbstractRector
             return null;
         }
 
-        $firstArg = $node->getRawArgs()[0];
+        $firstArg = $node->getArgs()[0];
         $firstArgumentValue = $firstArg->value;
 
         // is property access

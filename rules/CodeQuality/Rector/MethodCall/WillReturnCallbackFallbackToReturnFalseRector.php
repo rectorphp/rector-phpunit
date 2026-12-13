@@ -118,7 +118,7 @@ CODE_SAMPLE
             return null;
         }
 
-        $closure = $node->getRawArgs()[0]
+        $closure = $node->getArgs()[0]
             ->value;
         if (! $closure instanceof Closure) {
             return null;
