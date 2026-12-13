@@ -113,7 +113,7 @@ CODE_SAMPLE
         $newArgs = $this->nodeFactory->createArgs([$funcCall]);
 
         unset($node->args[0], $node->args[1]);
-        $node->args = array_merge($newArgs, $node->getArgs());
+        $node->args = array_merge($newArgs, $node->getRawArgs());
 
         $this->identifierManipulator->renameNodeWithMap($node, $map);
 

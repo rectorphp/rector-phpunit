@@ -137,7 +137,7 @@ CODE_SAMPLE
             return null;
         }
 
-        $oldArgs = $node->getArgs();
+        $oldArgs = $node->getRawArgs();
         // flip args
         [$oldArgs[0], $oldArgs[1]] = [$oldArgs[1], $oldArgs[0]];
 

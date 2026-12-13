@@ -110,7 +110,7 @@ CODE_SAMPLE
         }
 
         // skip new object instances, as each creates a fresh instance with possible property dependency
-        if ($this->betterNodeFinder->hasInstancesOf($node->getArgs(), [New_::class])) {
+        if ($this->betterNodeFinder->hasInstancesOf($node->getRawArgs(), [New_::class])) {
             return null;
         }
 

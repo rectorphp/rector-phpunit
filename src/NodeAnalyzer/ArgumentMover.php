@@ -15,7 +15,7 @@ final class ArgumentMover
             return;
         }
 
-        $methodArguments = $node->getArgs();
+        $methodArguments = $node->getRawArgs();
         array_shift($methodArguments);
 
         $node->args = $methodArguments;
