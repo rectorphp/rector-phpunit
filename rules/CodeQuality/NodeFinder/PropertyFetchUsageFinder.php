@@ -34,7 +34,7 @@ final readonly class PropertyFetchUsageFinder
                 continue;
             }
 
-            foreach ($callLike->getRawArgs() as $arg) {
+            foreach ($callLike->getArgs() as $arg) {
                 if (! $arg->value instanceof PropertyFetch) {
                     continue;
                 }

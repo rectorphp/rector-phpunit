@@ -105,7 +105,7 @@ CODE_SAMPLE
             return null;
         }
 
-        foreach ($node->getRawArgs() as $arg) {
+        foreach ($node->getArgs() as $arg) {
             if (! $arg->value instanceof Coalesce) {
                 continue;
             }

@@ -109,7 +109,7 @@ final class AssertRegExpRector extends AbstractRector implements ComposerPackage
                 continue;
             }
 
-            $callArgs = $stmt->expr->getRawArgs();
+            $callArgs = $stmt->expr->getArgs();
             if (! isset($callArgs[1])) {
                 continue;
             }
@@ -144,7 +144,7 @@ final class AssertRegExpRector extends AbstractRector implements ComposerPackage
                 continue;
             }
 
-            $args = $secondArgumentValue->getRawArgs();
+            $args = $secondArgumentValue->getArgs();
             if (isset($args[2]) && $args[2]->value instanceof Variable && $this->stmtsManipulator->isVariableUsedInNextStmt(
                 $node,
                 $key + 1,

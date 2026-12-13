@@ -75,7 +75,7 @@ final class AssertNotOperatorRector extends AbstractRector
 
         $this->identifierManipulator->renameNodeWithMap($node, self::RENAME_METHODS_MAP);
 
-        $oldArguments = $node->getRawArgs();
+        $oldArguments = $node->getArgs();
 
         /** @var BooleanNot $negation */
         $negation = $oldArguments[0]->value;

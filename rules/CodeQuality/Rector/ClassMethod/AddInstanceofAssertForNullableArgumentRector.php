@@ -231,7 +231,7 @@ CODE_SAMPLE
 
             $classMethodParameterTypes = $this->methodCallParameterTypeResolver->resolve($node);
 
-            foreach ($node->getRawArgs() as $position => $arg) {
+            foreach ($node->getArgs() as $position => $arg) {
                 if (! $arg->value instanceof Variable) {
                     continue;
                 }

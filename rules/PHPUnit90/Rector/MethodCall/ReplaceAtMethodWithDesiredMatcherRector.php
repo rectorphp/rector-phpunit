@@ -225,7 +225,7 @@ CODE_SAMPLE
                 return null;
             }
 
-            $args = $current->getRawArgs();
+            $args = $current->getArgs();
             if ($this->isName($current->name, 'method') && ! $method instanceof String_ && count($args) === 1 && $args[0]->value instanceof String_) {
                 $method = $args[0]->value;
             } elseif ($this->isName($current->name, 'with') && $with === null && $this->arePlainArgs($args)) {
@@ -244,7 +244,7 @@ CODE_SAMPLE
             return null;
         }
 
-        $expectsArgs = $current->getRawArgs();
+        $expectsArgs = $current->getArgs();
         if (count($expectsArgs) !== 1) {
             return null;
         }
@@ -280,7 +280,7 @@ CODE_SAMPLE
             return null;
         }
 
-        $args = $expr->getRawArgs();
+        $args = $expr->getArgs();
         if (count($args) !== 1 || ! $args[0]->value instanceof Int_) {
             return null;
         }

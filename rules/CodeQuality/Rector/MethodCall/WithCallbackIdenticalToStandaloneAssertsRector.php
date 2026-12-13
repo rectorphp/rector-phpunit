@@ -114,7 +114,7 @@ CODE_SAMPLE
             return null;
         }
 
-        foreach ($node->getRawArgs() as $arg) {
+        foreach ($node->getArgs() as $arg) {
             $argAndFunctionLike = $this->matchCallbackArgAndFunctionLike($arg);
             if (! $argAndFunctionLike instanceof ArgAndFunctionLike) {
                 continue;

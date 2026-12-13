@@ -90,7 +90,7 @@ CODE_SAMPLE
 
         $hasChanged = false;
 
-        foreach ($node->getRawArgs() as $i => $argNode) {
+        foreach ($node->getArgs() as $i => $argNode) {
             if (! $argNode->value instanceof MethodCall) {
                 continue;
             }

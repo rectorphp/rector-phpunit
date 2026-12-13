@@ -91,7 +91,7 @@ CODE_SAMPLE
 
         $hasChanged = false;
 
-        foreach ($node->getRawArgs() as $arg) {
+        foreach ($node->getArgs() as $arg) {
             $instanceCheckedClassName = $this->matchCallbackSoleInstanceofCheckClassName($arg->value);
             if (! $instanceCheckedClassName instanceof Node) {
                 continue;

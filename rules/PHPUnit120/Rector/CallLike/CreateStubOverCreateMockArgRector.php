@@ -140,7 +140,7 @@ CODE_SAMPLE
 
         $parametersAcceptor = ParametersAcceptorSelectorVariantsWrapper::select($reflection, $node, $scope);
 
-        foreach ($node->getRawArgs() as $key => $arg) {
+        foreach ($node->getArgs() as $key => $arg) {
             if (! $arg->value instanceof MethodCall) {
                 continue;
             }
@@ -355,7 +355,7 @@ CODE_SAMPLE
                 continue;
             }
 
-            foreach ($callLike->getRawArgs() as $key => $arg) {
+            foreach ($callLike->getArgs() as $key => $arg) {
                 if (! $arg->value instanceof Variable || ! $this->isName($arg->value, $variableName)) {
                     continue;
                 }

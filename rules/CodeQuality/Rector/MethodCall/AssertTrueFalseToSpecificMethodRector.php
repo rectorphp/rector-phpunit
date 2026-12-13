@@ -106,7 +106,7 @@ final class AssertTrueFalseToSpecificMethodRector extends AbstractRector
             return null;
         }
 
-        $arguments = $node->getRawArgs();
+        $arguments = $node->getArgs();
         if ($arguments === []) {
             return null;
         }
@@ -210,7 +210,7 @@ final class AssertTrueFalseToSpecificMethodRector extends AbstractRector
             return true;
         }
 
-        foreach ($funcCall->getRawArgs() as $arg) {
+        foreach ($funcCall->getArgs() as $arg) {
             if ($arg->name instanceof Identifier) {
                 return true;
             }

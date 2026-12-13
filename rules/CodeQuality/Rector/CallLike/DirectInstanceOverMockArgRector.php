@@ -103,7 +103,7 @@ CODE_SAMPLE
             return null;
         }
 
-        foreach ($node->getRawArgs() as $arg) {
+        foreach ($node->getArgs() as $arg) {
             $firstArg = $this->matchCreateMockMethodCallArg($arg->value);
             if (! $firstArg instanceof Arg) {
                 continue;
