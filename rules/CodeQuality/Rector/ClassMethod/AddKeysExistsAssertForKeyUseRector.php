@@ -10,6 +10,7 @@ use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
 use Rector\PhpParser\Node\Value\ValueResolver;
@@ -182,9 +183,13 @@ CODE_SAMPLE
                 continue;
             }
 
-            $dimExprValue = $this->valueResolver->getValue($dimExpr);
+            $knownDimExpr = $knownVariableDimFetch->getDimFetchExpr();
+            if ($this->nodeComparator->areNodesEqual($knownDimExpr, $dimExpr)) {
+                return true;
+            }
 
-            if ($this->valueResolver->isValue($knownVariableDimFetch->getDimFetchExpr(), $dimExprValue)) {
+            // same key in a different form, e.g. 'key' and self::KEY
+            if ($knownDimExpr instanceof String_ && $this->valueResolver->isValue($dimExpr, $knownDimExpr->value)) {
                 return true;
             }
         }
