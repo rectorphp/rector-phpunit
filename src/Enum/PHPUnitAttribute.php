@@ -34,6 +34,8 @@ final class PHPUnitAttribute
 
     public const string DATA_PROVIDER = 'PHPUnit\Framework\Attributes\DataProvider';
 
+    public const string DEPENDS = 'PHPUnit\Framework\Attributes\Depends';
+
     public const string BEFORE = 'PHPUnit\Framework\Attributes\Before';
 
     public const string AFTER = 'PHPUnit\Framework\Attributes\After';
