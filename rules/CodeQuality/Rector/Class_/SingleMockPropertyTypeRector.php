@@ -7,7 +7,7 @@ namespace Rector\PHPUnit\CodeQuality\Rector\Class_;
 use PhpParser\Node;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\UnionType;
-use PHPUnit\Framework\MockObject\MockObject;
+use Rector\PHPUnit\Enum\PHPUnitClassName;
 use Rector\PHPUnit\NodeAnalyzer\TestsNodeAnalyzer;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -101,7 +101,7 @@ CODE_SAMPLE
             }
 
             foreach ($unionType->types as $unionedType) {
-                if ($this->isName($unionedType, MockObject::class)) {
+                if ($this->isName($unionedType, PHPUnitClassName::MOCK_OBJECT)) {
                     $property->type = $unionedType;
                     $hasChanged = true;
 
