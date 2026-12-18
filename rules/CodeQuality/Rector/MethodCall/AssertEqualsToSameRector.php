@@ -127,7 +127,14 @@ final class AssertEqualsToSameRector extends AbstractRector
     private function shouldSkipLooseComparison(array $args): bool
     {
         $firstArgType = $this->nodeTypeResolver->getNativeType($args[0]->value);
-        $secondArgType = TypeCombinator::removeNull($this->nodeTypeResolver->getNativeType($args[1]->value));
+        $nullableSecondArgType = $this->nodeTypeResolver->getNativeType($args[1]->value);
+
+        // null loosely equals any falsy value, e.g. '' or 0
+        if (TypeCombinator::containsNull($nullableSecondArgType) && ! $firstArgType->toBoolean()->isTrue()->yes()) {
+            return true;
+        }
+
+        $secondArgType = TypeCombinator::removeNull($nullableSecondArgType);
 
         // union type can hold different types that assertEquals() compares loosely, keep it safe
         if ($secondArgType instanceof UnionType) {
@@ -140,6 +147,15 @@ final class AssertEqualsToSameRector extends AbstractRector
         }
 
         if ($firstArgType instanceof FloatType && ($secondArgType instanceof IntegerType || $secondArgType instanceof StringType)) {
+            return true;
+        }
+
+        if ($firstArgType instanceof StringType && ($secondArgType instanceof IntegerType || $secondArgType instanceof FloatType)) {
+            return true;
+        }
+
+        // bool loosely equals any truthy or falsy value
+        if ($firstArgType->isBoolean()->yes() !== $secondArgType->isBoolean()->yes()) {
             return true;
         }
 
