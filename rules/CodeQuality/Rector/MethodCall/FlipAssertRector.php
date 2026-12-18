@@ -153,6 +153,11 @@ CODE_SAMPLE
             return false;
         }
 
+        // e.g. assertSame($expectedKeys, SomeClass::KEYS)
+        if ($this->isNamedExpected($firstExpr)) {
+            return false;
+        }
+
         if ($this->isExpectedValue($secondExpr)) {
             return true;
         }
@@ -161,6 +166,22 @@ CODE_SAMPLE
         return $secondExpr instanceof Array_
             && $this->isComputedExpr($firstExpr)
             && $this->isLiteralArray($secondExpr, allowVariables: true);
+    }
+
+    /**
+     * e.g. $expected, $expectedKeys['id'], $this->expectedIds
+     */
+    private function isNamedExpected(Expr $expr): bool
+    {
+        while ($expr instanceof ArrayDimFetch) {
+            $expr = $expr->var;
+        }
+
+        if (! $expr instanceof Variable && ! $expr instanceof PropertyFetch && ! $expr instanceof StaticPropertyFetch) {
+            return false;
+        }
+
+        return str_starts_with((string) $this->getName($expr), 'expected');
     }
 
     /**
