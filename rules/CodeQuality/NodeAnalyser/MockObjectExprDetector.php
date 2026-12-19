@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Rector\PHPUnit\CodeQuality\NodeAnalyser;
 
+use PhpParser\Node\Arg;
 use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Array_;
@@ -15,6 +16,7 @@ use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Foreach_;
@@ -23,6 +25,7 @@ use PHPStan\Reflection\MethodReflection;
 use PHPStan\Type\ObjectType;
 use Rector\NodeNameResolver\NodeNameResolver;
 use Rector\NodeTypeResolver\NodeTypeResolver;
+use Rector\PhpParser\AstResolver;
 use Rector\PhpParser\Comparing\NodeComparator;
 use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PHPUnit\CodeQuality\NodeFinder\VariableFinder;
@@ -38,6 +41,7 @@ final readonly class MockObjectExprDetector
         private ReflectionResolver $reflectionResolver,
         private NodeTypeResolver $nodeTypeResolver,
         private NodeComparator $nodeComparator,
+        private AstResolver $astResolver,
     ) {
     }
 
@@ -155,6 +159,10 @@ final readonly class MockObjectExprDetector
                     continue;
                 }
 
+                if ($this->isParamExpectedInCalledMethod($methodCall, $arg, $argIndex)) {
+                    return true;
+                }
+
                 $methodReflection = $this->reflectionResolver->resolveMethodReflectionFromMethodCall($methodCall);
                 if (! $methodReflection instanceof MethodReflection) {
                     continue;
@@ -184,6 +192,40 @@ final readonly class MockObjectExprDetector
         }
 
         return false;
+    }
+
+    /**
+     * The helper method can configure the mock, even if its param has the mocked type, e.g.
+     * private function expectRun(Client $client) { $client->expects($this->once()); }
+     */
+    private function isParamExpectedInCalledMethod(MethodCall $methodCall, Arg $arg, int $argIndex): bool
+    {
+        $calledClassMethod = $this->astResolver->resolveClassMethodFromCall($methodCall);
+        if (! $calledClassMethod instanceof ClassMethod) {
+            return false;
+        }
+
+        $calledParam = $calledClassMethod->params[$argIndex] ?? null;
+        if ($arg->name instanceof Identifier) {
+            $argName = $arg->name->toString();
+            $calledParam = array_find(
+                $calledClassMethod->params,
+                fn (Param $param): bool => $this->nodeNameResolver->isName($param, $argName)
+            );
+        }
+
+        if (! $calledParam instanceof Param) {
+            return false;
+        }
+
+        /** @var MethodCall[] $methodCalls */
+        $methodCalls = $this->betterNodeFinder->findInstancesOf((array) $calledClassMethod->stmts, [MethodCall::class]);
+
+        return array_any(
+            $methodCalls,
+            fn (MethodCall $methodCall): bool => $this->nodeNameResolver->isName($methodCall->name, 'expects')
+                && $this->nodeComparator->areNodesEqual($methodCall->var, $calledParam->var)
+        );
     }
 
     /**
