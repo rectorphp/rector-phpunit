@@ -39,9 +39,7 @@ final class NonStringKey extends TestCase
     public function test(string $first, string $second): void
     {
         $data = $this->getData();
-        $this->assertArrayHasKey(0, $data, 'Existing keys are: ' . implode(', ', array_keys($data)));
         $this->assertSame(123, $data[0]);
-        $this->assertArrayHasKey(CURLOPT_URL, $data, 'Existing keys are: ' . implode(', ', array_keys($data)));
         $this->assertSame(123, $data[CURLOPT_URL]);
         $this->assertArrayHasKey($first, $data, 'Existing keys are: ' . implode(', ', array_keys($data)));
         $this->assertSame(123, $data[$first]);
