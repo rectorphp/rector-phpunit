@@ -10,6 +10,7 @@ use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
+use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
 use Rector\PHPUnit\CodeQuality\NodeAnalyser\AssignedMocksCollector;
@@ -81,25 +82,38 @@ CODE_SAMPLE
 
     public function getNodeTypes(): array
     {
-        return [ClassMethod::class];
+        return [Class_::class];
     }
 
     /**
-     * @param ClassMethod $node
+     * @param Class_ $node
      */
-    public function refactor(Node $node): ?ClassMethod
+    public function refactor(Node $node): ?Class_
     {
-        if (! $this->testsNodeAnalyzer->isTestClassMethod($node)) {
-            return null;
+        $hasChanged = false;
+
+        foreach ($node->getMethods() as $classMethod) {
+            if (! $this->testsNodeAnalyzer->isTestClassMethod($classMethod)) {
+                continue;
+            }
+
+            if ($this->refactorClassMethod($classMethod, $node)) {
+                $hasChanged = true;
+            }
         }
 
-        if ($node->stmts === null || count($node->stmts) < 2) {
-            return null;
+        return $hasChanged ? $node : null;
+    }
+
+    private function refactorClassMethod(ClassMethod $classMethod, Class_ $class): bool
+    {
+        if ($classMethod->stmts === null || count($classMethod->stmts) < 2) {
+            return false;
         }
 
         $hasChanged = false;
 
-        foreach ($node->stmts as $stmt) {
+        foreach ($classMethod->stmts as $stmt) {
             if (! $stmt instanceof Expression) {
                 continue;
             }
@@ -119,12 +133,17 @@ CODE_SAMPLE
                 continue;
             }
 
-            if ($this->mockObjectExprDetector->isUsedForMocking($assign->var, $node)) {
+            if ($this->mockObjectExprDetector->isUsedForMocking($assign->var, $classMethod)) {
                 continue;
             }
 
             // the mock can be configured through an alias, e.g. foreach ([$a, $b] as $mock)
-            if ($this->mockObjectExprDetector->isEscapingToAlias($assign->var, $node)) {
+            if ($this->mockObjectExprDetector->isEscapingToAlias($assign->var, $classMethod)) {
+                continue;
+            }
+
+            // the mock can be configured in a helper method, e.g. $this->expectSomething($mock)
+            if ($this->mockObjectExprDetector->isExpectedInLocalMethod($assign->var, $classMethod, $class)) {
                 continue;
             }
 
@@ -135,10 +154,6 @@ CODE_SAMPLE
             $hasChanged = true;
         }
 
-        if ($hasChanged) {
-            return $node;
-        }
-
-        return null;
+        return $hasChanged;
     }
 }

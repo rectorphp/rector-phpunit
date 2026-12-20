@@ -21,12 +21,10 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Foreach_;
 use PhpParser\Node\Stmt\Property;
-use PHPStan\Reflection\ClassReflection;
 use PHPStan\Reflection\MethodReflection;
 use PHPStan\Type\ObjectType;
 use Rector\NodeNameResolver\NodeNameResolver;
 use Rector\NodeTypeResolver\NodeTypeResolver;
-use Rector\PhpParser\AstResolver;
 use Rector\PhpParser\Comparing\NodeComparator;
 use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PHPUnit\CodeQuality\NodeFinder\VariableFinder;
@@ -42,7 +40,6 @@ final readonly class MockObjectExprDetector
         private ReflectionResolver $reflectionResolver,
         private NodeTypeResolver $nodeTypeResolver,
         private NodeComparator $nodeComparator,
-        private AstResolver $astResolver,
     ) {
     }
 
@@ -165,11 +162,6 @@ final readonly class MockObjectExprDetector
                     continue;
                 }
 
-                if ($this->canCallExpects($methodReflection->getDeclaringClass())
-                    && $this->isParamExpectedInCalledMethod($methodCall, $arg, $argIndex)) {
-                    return true;
-                }
-
                 $variants = $methodReflection->getVariants();
                 foreach ($variants as $variant) {
                     $parameters = $variant->getParameters();
@@ -197,56 +189,49 @@ final readonly class MockObjectExprDetector
     }
 
     /**
-     * Parsing the called class with scope is expensive, so check its raw file contents first
-     */
-    private function canCallExpects(ClassReflection $classReflection): bool
-    {
-        if (in_array($classReflection->getName(), PHPUnitClassName::FRAMEWORK_TEST_CASES, true)) {
-            return false;
-        }
-
-        // the method can be declared in a used trait
-        return array_any(
-            [$classReflection, ...array_values($classReflection->getTraits(true))],
-            static function (ClassReflection $classReflection): bool {
-                $fileName = $classReflection->getFileName();
-                return $fileName !== null && str_contains((string) file_get_contents($fileName), 'expects');
-            }
-        );
-    }
-
-    /**
-     * The helper method can configure the mock, even if its param has the mocked type, e.g.
+     * The mock can be configured in a helper method of the same class, e.g.
      * private function expectRun(Client $client) { $client->expects($this->once()); }
      */
-    private function isParamExpectedInCalledMethod(MethodCall $methodCall, Arg $arg, int $argIndex): bool
+    public function isExpectedInLocalMethod(Variable $variable, ClassMethod $classMethod, Class_ $class): bool
     {
-        $calledClassMethod = $this->astResolver->resolveClassMethodFromCall($methodCall);
-        if (! $calledClassMethod instanceof ClassMethod) {
-            return false;
-        }
+        $variableName = $this->nodeNameResolver->getName($variable);
 
-        $calledParam = $calledClassMethod->params[$argIndex] ?? null;
-        if ($arg->name instanceof Identifier) {
-            $argName = $arg->name->toString();
-            $calledParam = array_find(
-                $calledClassMethod->params,
-                fn (Param $param): bool => $this->nodeNameResolver->isName($param, $argName)
-            );
-        }
-
-        if (! $calledParam instanceof Param) {
-            return false;
+        // to be safe
+        if ($variableName === null) {
+            return true;
         }
 
         /** @var MethodCall[] $methodCalls */
-        $methodCalls = $this->betterNodeFinder->findInstancesOf((array) $calledClassMethod->stmts, [MethodCall::class]);
+        $methodCalls = $this->betterNodeFinder->findInstancesOfScoped((array) $classMethod->stmts, [MethodCall::class]);
 
-        return array_any(
-            $methodCalls,
-            fn (MethodCall $methodCall): bool => $this->nodeNameResolver->isName($methodCall->name, 'expects')
-                && $this->nodeComparator->areNodesEqual($methodCall->var, $calledParam->var)
-        );
+        foreach ($methodCalls as $methodCall) {
+            if (! $this->isVariableNamed($methodCall->var, 'this') || $methodCall->isPartialFunctionApplication()) {
+                continue;
+            }
+
+            $methodName = $this->nodeNameResolver->getName($methodCall->name);
+            if ($methodName === null) {
+                continue;
+            }
+
+            $localClassMethod = $class->getMethod($methodName);
+            if (! $localClassMethod instanceof ClassMethod) {
+                continue;
+            }
+
+            foreach ($methodCall->getArgs() as $argIndex => $arg) {
+                if (! $this->isVariableNamed($arg->value, $variableName)) {
+                    continue;
+                }
+
+                $param = $this->matchParam($localClassMethod, $arg, $argIndex);
+                if ($param instanceof Param && $this->isParamExpected($param, $localClassMethod)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -402,6 +387,32 @@ final readonly class MockObjectExprDetector
         }
 
         return $this->nodeNameResolver->isName($firstArg->value->name, 'any');
+    }
+
+    private function matchParam(ClassMethod $classMethod, Arg $arg, int $argIndex): ?Param
+    {
+        if (! $arg->name instanceof Identifier) {
+            return $classMethod->params[$argIndex] ?? null;
+        }
+
+        $argName = $arg->name->toString();
+
+        return array_find(
+            $classMethod->params,
+            fn (Param $param): bool => $this->nodeNameResolver->isName($param, $argName)
+        );
+    }
+
+    private function isParamExpected(Param $param, ClassMethod $classMethod): bool
+    {
+        /** @var MethodCall[] $methodCalls */
+        $methodCalls = $this->betterNodeFinder->findInstancesOf((array) $classMethod->stmts, [MethodCall::class]);
+
+        return array_any(
+            $methodCalls,
+            fn (MethodCall $methodCall): bool => $this->nodeNameResolver->isName($methodCall->name, 'expects')
+                && $this->nodeComparator->areNodesEqual($methodCall->var, $param->var)
+        );
     }
 
     private function isVariableNamed(Expr $expr, string $variableName): bool

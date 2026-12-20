@@ -6,12 +6,15 @@ declare(strict_types=1);
  * Benchmark for ExpressionCreateMockToCreateStubRector on mocks passed to other methods.
  *
  * Each test class passes mocks to its own helper that calls expects(), to a helper in an abstract parent,
- * to a service and to assertSame(). Resolving the called methods parses their files, so this measures one cold pass.
+ * to a service and to assertSame(). This measures one cold pass.
  *
  * Run on both branches to compare. CPU (user+sys) is the reliable metric; wall is noisy.
  */
 
-use PhpParser\Node\Stmt\ClassMethod;
+use PhpParser\Node;
+use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Stmt\Class_;
 use Rector\DependencyInjection\LazyContainerFactory;
 use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PHPUnit\PHPUnit120\Rector\ClassMethod\ExpressionCreateMockToCreateStubRector;
@@ -96,11 +99,11 @@ $betterNodeFinder = $rectorConfig->make(BetterNodeFinder::class);
 
 $rector = $rectorConfig->make(ExpressionCreateMockToCreateStubRector::class);
 
-// parse test files up front, called methods are left for the rule to resolve
-$classMethods = [];
+// parse test files up front, called classes are left for the rule to resolve
+$classes = [];
 foreach ($testFilePaths as $testFilePath) {
     $stmts = $testingParser->parseFileToDecoratedNodes($testFilePath);
-    $classMethods = [...$classMethods, ...$betterNodeFinder->findInstanceOf($stmts, ClassMethod::class)];
+    $classes = [...$classes, ...$betterNodeFinder->findInstanceOf($stmts, Class_::class)];
 }
 
 $cpuSeconds = static function (): float {
@@ -112,11 +115,8 @@ $cpuSeconds = static function (): float {
 $wallStart = microtime(true);
 $cpuStart = $cpuSeconds();
 
-$changedCount = 0;
-foreach ($classMethods as $classMethod) {
-    if ($rector->refactor($classMethod) instanceof ClassMethod) {
-        ++$changedCount;
-    }
+foreach ($classes as $class) {
+    $rector->refactor($class);
 }
 
 $cpu = $cpuSeconds() - $cpuStart;
@@ -125,6 +125,13 @@ $wall = microtime(true) - $wallStart;
 array_map('unlink', glob($directory . '/*.php'));
 @rmdir($directory);
 
-printf('test methods: %d, changed: %d%s', count($classMethods), $changedCount, PHP_EOL);
-printf('CPU:  %.4f s  (%.3f ms/method)%s', $cpu, $cpu / count($classMethods) * 1000, PHP_EOL);
+$createStubCalls = $betterNodeFinder->find(
+    $classes,
+    static fn (Node $node): bool => $node instanceof MethodCall
+        && $node->name instanceof Identifier
+        && $node->name->toString() === 'createStub'
+);
+
+printf('test classes: %d, createStub() calls: %d%s', count($classes), count($createStubCalls), PHP_EOL);
+printf('CPU:  %.4f s  (%.3f ms/class)%s', $cpu, $cpu / count($classes) * 1000, PHP_EOL);
 printf('wall: %.4f s%s', $wall, PHP_EOL);
