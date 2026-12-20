@@ -21,6 +21,7 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Foreach_;
 use PhpParser\Node\Stmt\Property;
+use PHPStan\Reflection\ClassReflection;
 use PHPStan\Reflection\MethodReflection;
 use PHPStan\Type\ObjectType;
 use Rector\NodeNameResolver\NodeNameResolver;
@@ -159,13 +160,14 @@ final readonly class MockObjectExprDetector
                     continue;
                 }
 
-                if ($this->isParamExpectedInCalledMethod($methodCall, $arg, $argIndex)) {
-                    return true;
-                }
-
                 $methodReflection = $this->reflectionResolver->resolveMethodReflectionFromMethodCall($methodCall);
                 if (! $methodReflection instanceof MethodReflection) {
                     continue;
+                }
+
+                if ($this->canCallExpects($methodReflection->getDeclaringClass())
+                    && $this->isParamExpectedInCalledMethod($methodCall, $arg, $argIndex)) {
+                    return true;
                 }
 
                 $variants = $methodReflection->getVariants();
@@ -192,6 +194,25 @@ final readonly class MockObjectExprDetector
         }
 
         return false;
+    }
+
+    /**
+     * Parsing the called class with scope is expensive, so check its raw file contents first
+     */
+    private function canCallExpects(ClassReflection $classReflection): bool
+    {
+        if (in_array($classReflection->getName(), PHPUnitClassName::FRAMEWORK_TEST_CASES, true)) {
+            return false;
+        }
+
+        // the method can be declared in a used trait
+        return array_any(
+            [$classReflection, ...array_values($classReflection->getTraits(true))],
+            static function (ClassReflection $classReflection): bool {
+                $fileName = $classReflection->getFileName();
+                return $fileName !== null && str_contains((string) file_get_contents($fileName), 'expects');
+            }
+        );
     }
 
     /**
