@@ -5,24 +5,19 @@ declare(strict_types=1);
 namespace Rector\PHPUnit\CodeQuality\Rector\MethodCall;
 
 use PhpParser\Node;
-use PhpParser\Node\Expr\Cast\String_;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
-use Rector\PHPUnit\NodeAnalyzer\TestsNodeAnalyzer;
+use Rector\Configuration\Deprecation\Contract\DeprecatedInterface;
+use Rector\Exception\ShouldNotHappenException;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
 
 /**
- * @see \Rector\PHPUnit\Tests\CodeQuality\Rector\MethodCall\StringCastAssertStringContainsStringRector\StringCastAssertStringContainsStringRectorTest
+ * @deprecated This rule is deprecated, as the (string) cast hides a null or false value - assertStringNotContainsString() then passes on an empty string. Use assertIsString() on the value instead.
  */
-final class StringCastAssertStringContainsStringRector extends AbstractRector
+final class StringCastAssertStringContainsStringRector extends AbstractRector implements DeprecatedInterface
 {
-    public function __construct(
-        private readonly TestsNodeAnalyzer $testsNodeAnalyzer
-    ) {
-    }
-
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition(
@@ -68,28 +63,11 @@ CODE_SAMPLE
     /**
      * @param MethodCall|StaticCall $node
      */
-    public function refactor(Node $node): MethodCall|StaticCall|null
+    public function refactor(Node $node): ?Node
     {
-        if ($node->isPartialFunctionApplication()) {
-            return null;
-        }
-
-        if (! $this->testsNodeAnalyzer->isPHPUnitMethodCallNames(
-            $node,
-            ['assertStringContainsString', 'assertStringNotContainsString']
-        )) {
-            return null;
-        }
-
-        $secondArg = $node->getArgs()[1];
-        $secondArgType = $this->getType($secondArg->value);
-
-        if ($secondArgType->isString()->yes()) {
-            return null;
-        }
-
-        $secondArg->value = new String_($secondArg->value);
-
-        return $node;
+        throw new ShouldNotHappenException(sprintf(
+            '"%s" is deprecated, as the (string) cast hides a null or false value - assertStringNotContainsString() then passes on an empty string. Use assertIsString() on the value instead.',
+            self::class,
+        ));
     }
 }
