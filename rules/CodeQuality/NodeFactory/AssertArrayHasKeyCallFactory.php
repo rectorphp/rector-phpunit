@@ -12,35 +12,28 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Name;
-use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Expression;
-use PHPStan\Analyser\Scope;
-use Rector\PHPUnit\Enum\PHPUnitClassName;
 
 final class AssertArrayHasKeyCallFactory
 {
-    public function create(Variable $dimFetchVariable, Expr $dimExpr, Scope $scope): Expression
-    {
+    /**
+     * Use the same caller as the assert it guards, e.g. self:: next to self::assertSame()
+     */
+    public function create(
+        MethodCall|StaticCall $assertCall,
+        Variable $dimFetchVariable,
+        Expr $dimExpr
+    ): Expression {
         $args = $this->createArgs($dimFetchVariable, $dimExpr);
 
-        if ($this->isInsideTestCase($scope)) {
-            $call = new MethodCall(new Variable('this'), 'assertArrayHasKey', $args);
+        if ($assertCall instanceof MethodCall) {
+            $call = new MethodCall($assertCall->var, 'assertArrayHasKey', $args);
             return new Expression($call);
         }
 
-        $call = new StaticCall(new FullyQualified(PHPUnitClassName::ASSERT), 'assertArrayHasKey', $args);
+        $call = new StaticCall($assertCall->class, 'assertArrayHasKey', $args);
         return new Expression($call);
-    }
-
-    private function isInsideTestCase(Scope $scope): bool
-    {
-        if (! $scope->isInClass()) {
-            return false;
-        }
-
-        $classReflection = $scope->getClassReflection();
-        return $classReflection->is(PHPUnitClassName::TEST_CASE);
     }
 
     /**
