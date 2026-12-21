@@ -8,12 +8,6 @@ use Rector\Config\RectorConfig;
 use Rector\Php80\Rector\Class_\AnnotationToAttributeRector;
 use Rector\Php80\ValueObject\AnnotationToAttribute;
 use Rector\PHPUnit\AnnotationsToAttributes\Rector\Class_\AnnotationWithValueToAttributeRector;
-use Rector\PHPUnit\AnnotationsToAttributes\Rector\Class_\CoversAnnotationWithValueToAttributeRector;
-use Rector\PHPUnit\AnnotationsToAttributes\Rector\Class_\RequiresAnnotationWithValueToAttributeRector;
-use Rector\PHPUnit\AnnotationsToAttributes\Rector\Class_\TicketAnnotationToAttributeRector;
-use Rector\PHPUnit\AnnotationsToAttributes\Rector\ClassMethod\DataProviderAnnotationToAttributeRector;
-use Rector\PHPUnit\AnnotationsToAttributes\Rector\ClassMethod\DependsAnnotationWithValueToAttributeRector;
-use Rector\PHPUnit\AnnotationsToAttributes\Rector\ClassMethod\TestWithAnnotationToAttributeRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\AddIntersectionParamToMockObjectParamRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\AddIntersectionVarToMockObjectPropertyRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\AddStubIntersectionVarToStubPropertyRector;
@@ -72,15 +66,9 @@ use Rector\ValueObject\MethodName;
  * repeated in every PHPUnit version set to cover a direct upgrade from an older version.
  */
 return RectorConfig::configure()
-    // each of these rules declares the "phpunit/phpunit" version its attributes were added in,
-    // @see ComposerPackageConstraintInterface
+    // annotation to attribute rules, each bound to the "phpunit/phpunit" version its attributes were added in
+    ->withSets([__DIR__ . '/annotations-to-attributes.php'])
     ->withRules([
-        TicketAnnotationToAttributeRector::class,
-        TestWithAnnotationToAttributeRector::class,
-        DataProviderAnnotationToAttributeRector::class,
-        CoversAnnotationWithValueToAttributeRector::class,
-        RequiresAnnotationWithValueToAttributeRector::class,
-        DependsAnnotationWithValueToAttributeRector::class,
 
         // stubs over mocks, where no expectations are set, since PHPUnit 11.0
         CreateStubOverCreateMockArgRector::class,
@@ -436,49 +424,4 @@ return RectorConfig::configure()
             'expectErrorMessageMatches',
             'expectExceptionMessageMatches'
         ),
-    ], 'phpunit/phpunit', '>=10.0')
-    // the attributes replacing these annotations were all added in PHPUnit 10.0
-    ->withComposerBasedRule(AnnotationWithValueToAttributeRector::class, [
-        new AnnotationWithValueToAttribute('backupGlobals', 'PHPUnit\Framework\Attributes\BackupGlobals', [
-            'enabled' => true,
-            'disabled' => false,
-        ]),
-        new AnnotationWithValueToAttribute('backupStaticAttributes', 'PHPUnit\Framework\Attributes\BackupStaticProperties', [
-            'enabled' => true,
-            'disabled' => false,
-        ]),
-        new AnnotationWithValueToAttribute('preserveGlobalState', 'PHPUnit\Framework\Attributes\PreserveGlobalState', [
-            'enabled' => true,
-            'disabled' => false,
-        ]),
-
-        new AnnotationWithValueToAttribute('depends', 'PHPUnit\Framework\Attributes\Depends'),
-        new AnnotationWithValueToAttribute('group', 'PHPUnit\Framework\Attributes\Group'),
-        new AnnotationWithValueToAttribute('uses', 'PHPUnit\Framework\Attributes\UsesClass', [], true),
-        new AnnotationWithValueToAttribute('testDox', 'PHPUnit\Framework\Attributes\TestDox'),
-        new AnnotationWithValueToAttribute('testdox', 'PHPUnit\Framework\Attributes\TestDox'),
-    ], 'phpunit/phpunit', '>=10.0')
-
-    ->withComposerBasedRule(AnnotationToAttributeRector::class, [
-        // @see https://github.com/sebastianbergmann/phpunit/issues/4502
-        new AnnotationToAttribute('after', 'PHPUnit\Framework\Attributes\After'),
-        new AnnotationToAttribute('afterClass', 'PHPUnit\Framework\Attributes\AfterClass'),
-        new AnnotationToAttribute('before', 'PHPUnit\Framework\Attributes\Before'),
-        new AnnotationToAttribute('beforeClass', 'PHPUnit\Framework\Attributes\BeforeClass'),
-        // CodeCoverageIgnore attribute is deprecated.
-        // @see https://github.com/rectorphp/rector-phpunit/pull/304
-        // new AnnotationToAttribute('codeCoverageIgnore', 'PHPUnit\Framework\Attributes\CodeCoverageIgnore'),
-        new AnnotationToAttribute('coversNothing', 'PHPUnit\Framework\Attributes\CoversNothing'),
-        new AnnotationToAttribute('doesNotPerformAssertions', 'PHPUnit\Framework\Attributes\DoesNotPerformAssertions'),
-        new AnnotationToAttribute('large', 'PHPUnit\Framework\Attributes\Large'),
-        new AnnotationToAttribute('medium', 'PHPUnit\Framework\Attributes\Medium'),
-        new AnnotationToAttribute('preCondition', 'PHPUnit\Framework\Attributes\PreCondition'),
-        new AnnotationToAttribute('postCondition', 'PHPUnit\Framework\Attributes\PostCondition'),
-        new AnnotationToAttribute('runInSeparateProcess', 'PHPUnit\Framework\Attributes\RunInSeparateProcess'),
-        new AnnotationToAttribute(
-            'runTestsInSeparateProcesses',
-            'PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses'
-        ),
-        new AnnotationToAttribute('small', 'PHPUnit\Framework\Attributes\Small'),
-        new AnnotationToAttribute('test', 'PHPUnit\Framework\Attributes\Test'),
     ], 'phpunit/phpunit', '>=10.0');

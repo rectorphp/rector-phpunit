@@ -58,7 +58,8 @@ return static function (RectorConfig $rectorConfig): void {
         new AnnotationWithValueToAttribute('testdox', 'PHPUnit\Framework\Attributes\TestDox'),
     ]);
 
-    $rectorConfig->ruleWithConfiguration(AnnotationToAttributeRector::class, [
+    // the attributes were added in PHPUnit 10.0
+    $rectorConfig->ruleWithConfigurationComposerVersionBound(AnnotationToAttributeRector::class, [
         // @see https://github.com/sebastianbergmann/phpunit/issues/4502
         new AnnotationToAttribute('after', 'PHPUnit\Framework\Attributes\After'),
         new AnnotationToAttribute('afterClass', 'PHPUnit\Framework\Attributes\AfterClass'),
@@ -80,5 +81,5 @@ return static function (RectorConfig $rectorConfig): void {
         ),
         new AnnotationToAttribute('small', 'PHPUnit\Framework\Attributes\Small'),
         new AnnotationToAttribute('test', 'PHPUnit\Framework\Attributes\Test'),
-    ]);
+    ], 'phpunit/phpunit', '>=10.0');
 };
