@@ -11,6 +11,7 @@ final class SharedHelperShallowFirst extends TestCase
         $this->sharedHelper();
     }
 
+    // the assert is past the nesting limit, so this one is reported in both orders
     public function testDeepCall(): void
     {
         $this->firstStep();
@@ -57,6 +58,7 @@ final class SharedHelperShallowFirst extends TestCase
         $this->sharedHelper();
     }
 
+    // the assert is past the nesting limit, so this one is reported in both orders
     #[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
     public function testDeepCall(): void
     {

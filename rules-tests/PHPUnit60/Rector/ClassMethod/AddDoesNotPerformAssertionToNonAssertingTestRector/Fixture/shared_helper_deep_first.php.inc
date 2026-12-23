@@ -6,6 +6,7 @@ use PHPUnit\Framework\TestCase;
 
 final class SharedHelperDeepFirst extends TestCase
 {
+    // the assert is past the nesting limit, so this one is reported in both orders
     public function testDeepCall(): void
     {
         $this->firstStep();
@@ -52,6 +53,7 @@ use PHPUnit\Framework\TestCase;
 
 final class SharedHelperDeepFirst extends TestCase
 {
+    // the assert is past the nesting limit, so this one is reported in both orders
     #[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
     public function testDeepCall(): void
     {

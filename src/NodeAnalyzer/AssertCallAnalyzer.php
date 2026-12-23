@@ -78,7 +78,7 @@ final class AssertCallAnalyzer
                 return false;
             }
 
-            // Cache by node and depth, since the same method can be reached with a different search budget.
+            // cached per node and nesting level, as the same method can be reached with a different depth budget
             /** @var array<int, bool> $containsAssertCallByLevel */
             $containsAssertCallByLevel = $classMethod->getAttribute(self::CONTAINS_ASSERT_CALL_BY_LEVEL_ATTRIBUTE, []);
             $nestingLevel = $this->classMethodNestingLevel;
@@ -86,10 +86,10 @@ final class AssertCallAnalyzer
                 return $containsAssertCallByLevel[$nestingLevel];
             }
 
-            // Try the shallow search first to avoid resolving nested calls when possible.
+            // try "->assert" shallow search first for performance, then nested calls
             $containsAssertCall = $this->hasDirectAssertOrMockCall($classMethod) || $this->hasNestedAssertCall($classMethod);
 
-            // Recursion can cache this node at deeper levels before returning.
+            // re-read, as recursion may have cached this node at deeper levels
             $containsAssertCallByLevel = $classMethod->getAttribute(self::CONTAINS_ASSERT_CALL_BY_LEVEL_ATTRIBUTE, []);
             $containsAssertCallByLevel[$nestingLevel] = $containsAssertCall;
             $classMethod->setAttribute(self::CONTAINS_ASSERT_CALL_BY_LEVEL_ATTRIBUTE, $containsAssertCallByLevel);
