@@ -311,6 +311,12 @@ CODE_SAMPLE
                 continue;
             }
 
+            // only these are converted to attributes, keep the rest
+            $covers = $desiredTagValueNode->value->value;
+            if (! str_starts_with($covers, '\\') && ! str_starts_with($covers, '::')) {
+                continue;
+            }
+
             $this->phpDocTagRemover->removeTagValueFromNode($phpDocInfo, $desiredTagValueNode);
             $hasChanged = true;
         }
