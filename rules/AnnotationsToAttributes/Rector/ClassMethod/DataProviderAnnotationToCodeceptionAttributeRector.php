@@ -5,44 +5,18 @@ declare(strict_types=1);
 namespace Rector\PHPUnit\AnnotationsToAttributes\Rector\ClassMethod;
 
 use PhpParser\Node;
-use PhpParser\Node\AttributeGroup;
-use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\ClassMethod;
-use PHPStan\PhpDocParser\Ast\PhpDoc\GenericTagValueNode;
-use PHPStan\PhpDocParser\Ast\PhpDoc\PhpDocTagNode;
-use PHPStan\Reflection\ClassReflection;
-use PHPStan\Reflection\ReflectionProvider;
-use Rector\BetterPhpDocParser\PhpDoc\DoctrineAnnotationTagValueNode;
-use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfo;
-use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
-use Rector\BetterPhpDocParser\PhpDocManipulator\PhpDocTagRemover;
-use Rector\Comments\NodeDocBlock\DocBlockUpdater;
-use Rector\PhpAttribute\NodeFactory\PhpAttributeGroupFactory;
-use Rector\PHPUnit\Enum\CodeceptionClassName;
+use Rector\Configuration\Deprecation\Contract\DeprecatedInterface;
+use Rector\Exception\ShouldNotHappenException;
 use Rector\Rector\AbstractRector;
-use Rector\Reflection\ReflectionResolver;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
-use Rector\ValueObject\PhpVersion;
-use Rector\VersionBonding\Contract\MinPhpVersionInterface;
 
 /**
- * Codeception reads data providers only from annotations and its own attribute, not the PHPUnit one
- *
- * @see \Rector\PHPUnit\Tests\AnnotationsToAttributes\Rector\ClassMethod\DataProviderAnnotationToCodeceptionAttributeRector\DataProviderAnnotationToCodeceptionAttributeRectorTest
+ * @deprecated Moved to rector-src as \Rector\Codeception\Rector\ClassMethod\DataProviderAnnotationToCodeceptionAttributeRector, use withComposerBased(codeception: true) instead
  */
-final class DataProviderAnnotationToCodeceptionAttributeRector extends AbstractRector implements MinPhpVersionInterface
+final class DataProviderAnnotationToCodeceptionAttributeRector extends AbstractRector implements DeprecatedInterface
 {
-    public function __construct(
-        private readonly PhpAttributeGroupFactory $phpAttributeGroupFactory,
-        private readonly PhpDocTagRemover $phpDocTagRemover,
-        private readonly DocBlockUpdater $docBlockUpdater,
-        private readonly PhpDocInfoFactory $phpDocInfoFactory,
-        private readonly ReflectionProvider $reflectionProvider,
-        private readonly ReflectionResolver $reflectionResolver
-    ) {
-    }
-
     public function getRuleDefinition(): RuleDefinition
     {
         return new RuleDefinition('Change dataProvider annotations to Codeception attribute in Codeception tests', [
@@ -85,74 +59,14 @@ CODE_SAMPLE
         return [ClassMethod::class];
     }
 
-    public function provideMinPhpVersion(): int
-    {
-        return PhpVersion::PHP_80;
-    }
-
     /**
      * @param ClassMethod $node
      */
     public function refactor(Node $node): ?Node
     {
-        if (! $node->isPublic()) {
-            return null;
-        }
-
-        $classReflection = $this->reflectionResolver->resolveClassReflection($node);
-        if (! $classReflection instanceof ClassReflection || ! $classReflection->is(CodeceptionClassName::UNIT)) {
-            return null;
-        }
-
-        if (! $this->reflectionProvider->hasClass(CodeceptionClassName::DATA_PROVIDER)) {
-            return null;
-        }
-
-        $phpDocInfo = $this->phpDocInfoFactory->createFromNode($node);
-        if (! $phpDocInfo instanceof PhpDocInfo) {
-            return null;
-        }
-
-        /** @var PhpDocTagNode[] $dataProviderTagNodes */
-        $dataProviderTagNodes = $phpDocInfo->getTagsByName('dataProvider');
-        if ($dataProviderTagNodes === []) {
-            return null;
-        }
-
-        foreach ($dataProviderTagNodes as $dataProviderTagNode) {
-            if ($dataProviderTagNode->value instanceof GenericTagValueNode) {
-                $tagValue = $dataProviderTagNode->value->value;
-            } elseif ($dataProviderTagNode->value instanceof DoctrineAnnotationTagValueNode) {
-                $tagValue = $dataProviderTagNode->value->getOriginalContent();
-            } else {
-                continue;
-            }
-
-            $methodName = strtok($tagValue ?: '', " \t\n\r\0\x0B");
-            if ($methodName === false) {
-                continue;
-            }
-
-            // Codeception reads "Class::method" from its single argument
-            $attributeGroup = $this->phpAttributeGroupFactory->createFromClassWithItems(
-                CodeceptionClassName::DATA_PROVIDER,
-                [new String_(trim($methodName, '()'))]
-            );
-
-            if (! $this->hasAttributeGroup($node, $attributeGroup)) {
-                $node->attrGroups[] = $attributeGroup;
-            }
-
-            $this->phpDocTagRemover->removeTagValueFromNode($phpDocInfo, $dataProviderTagNode);
-        }
-
-        $this->docBlockUpdater->updateRefactoredNodeWithPhpDocInfo($node);
-
-        return $node;
-    }
-
-    private function hasAttributeGroup(ClassMethod $classMethod, AttributeGroup $attributeGroup): bool
-    {
-        return array_any($classMethod->attrGroups, fn (AttributeGroup $existingAttributeGroup): bool => $this->nodeComparator->areNodesEqual($existingAttributeGroup, $attributeGroup));
+        throw new ShouldNotHappenException(sprintf(
+            '"%s" is deprecated, as it moved to rector-src. Use "withComposerBased(codeception: true)" instead.',
+            self::class,
+        ));
     }
 }
