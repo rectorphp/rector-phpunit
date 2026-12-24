@@ -49,7 +49,8 @@ class SomeClass extends \PHPUnit\Framework\TestCase
             ->method('trans')
             ->willReturn('translated max {{ max }}!');
 
-        $translator->expects($this->any())->willReturnSelf();
+        $translator->expects($this->any())
+            ->willReturnSelf();
 
         $translator->expects($this->any())
             ->willReturnArgument(2);
