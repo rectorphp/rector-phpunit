@@ -6,6 +6,7 @@ namespace Rector\PHPUnit\CodeQuality\Rector\MethodCall;
 
 use PhpParser\Node;
 use PhpParser\Node\Arg;
+use PhpParser\Node\Expr\BooleanNot;
 use PhpParser\Node\Expr\Empty_;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
@@ -112,6 +113,12 @@ final class AssertTrueFalseToSpecificMethodRector extends AbstractRector
         }
 
         $firstArgumentValue = $arguments[0]->value;
+
+        $isNegated = $firstArgumentValue instanceof BooleanNot;
+        if ($firstArgumentValue instanceof BooleanNot) {
+            $firstArgumentValue = $firstArgumentValue->expr;
+        }
+
         if (! $firstArgumentValue instanceof FuncCall && ! $firstArgumentValue instanceof Empty_) {
             return null;
         }
@@ -179,6 +186,18 @@ final class AssertTrueFalseToSpecificMethodRector extends AbstractRector
                 $assetMethodName = 'assertContainsEquals';
                 $notAssertMethodName = 'assertNotContainsEquals';
             }
+        }
+
+        // assertTrue(! empty($x)) is assertFalse(empty($x))
+        if ($isNegated) {
+            [$assetMethodName, $notAssertMethodName] = [$notAssertMethodName, $assetMethodName];
+
+            // e.g. is_nan() has no negated assert
+            if ($assetMethodName === '' && $this->isNames($node->name, ['assertTrue', 'assertNotFalse'])) {
+                return null;
+            }
+
+            $arguments[0]->value = $firstArgumentValue;
         }
 
         $functionNameWithAssertMethods = new FunctionNameWithAssertMethods($assetMethodName, $notAssertMethodName);
