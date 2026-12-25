@@ -14,6 +14,9 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\TraitUse;
+use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
+use Rector\Doctrine\NodeAnalyzer\AttributeFinder;
+use Rector\PHPUnit\Enum\PHPUnitAttribute;
 use Rector\PHPUnit\NodeAnalyzer\TestsNodeAnalyzer;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -31,15 +34,17 @@ use Rector\VersionBonding\ValueObject\ComposerPackageConstraint;
 final class ParentTestClassConstructorRector extends AbstractRector implements ComposerPackageConstraintInterface
 {
     /**
-     * inherited from the PHPUnit 10.0 set
+     * inherited from the PHPUnit 10.0 set, the parent constructor is final since PHPUnit 12.0.3
      */
     public function provideComposerPackageConstraint(): ComposerPackageConstraint
     {
-        return new ComposerPackageConstraint('phpunit/phpunit', '>=10.0');
+        return new ComposerPackageConstraint('phpunit/phpunit', '>=10.0 <12.0.3');
     }
 
     public function __construct(
         private readonly TestsNodeAnalyzer $testsNodeAnalyzer,
+        private readonly AttributeFinder $attributeFinder,
+        private readonly PhpDocInfoFactory $phpDocInfoFactory,
     ) {
     }
 
@@ -149,6 +154,11 @@ CODE_SAMPLE
             return true;
         }
 
+        // grouped classes are run by PHPUnit, not created by hand
+        if ($this->hasGroup($class)) {
+            return true;
+        }
+
         // PHPUnit passes the test method name to the constructor
         if (array_any(
             $class->getMethods(),
@@ -158,5 +168,15 @@ CODE_SAMPLE
         }
 
         return (bool) $class->getAttribute('hasRemovedFinalConstruct');
+    }
+
+    private function hasGroup(Class_ $class): bool
+    {
+        if ($this->attributeFinder->hasAttributeByClasses($class, [PHPUnitAttribute::GROUP])) {
+            return true;
+        }
+
+        return $this->phpDocInfoFactory->createFromNodeOrEmpty($class)
+            ->hasByName('group');
     }
 }
