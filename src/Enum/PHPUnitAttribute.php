@@ -24,6 +24,8 @@ final class PHPUnitAttribute
 
     public const string TEST = 'PHPUnit\Framework\Attributes\Test';
 
+    public const string GROUP = 'PHPUnit\Framework\Attributes\Group';
+
     public const string DOES_NOT_PERFORM_ASSERTIONS = 'PHPUnit\Framework\Attributes\DoesNotPerformAssertions';
 
     /**
