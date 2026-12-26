@@ -7,6 +7,8 @@ namespace Rector\PHPUnit\CodeQuality\Rector\MethodCall;
 use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Stmt\Class_;
+use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PHPUnit\NodeAnalyzer\TestsNodeAnalyzer;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -21,7 +23,8 @@ use Rector\VersionBonding\ValueObject\ComposerPackageConstraint;
 final class RemoveExpectAnyFromMockRector extends AbstractRector implements ComposerPackageConstraintInterface
 {
     public function __construct(
-        private readonly TestsNodeAnalyzer $testsNodeAnalyzer
+        private readonly TestsNodeAnalyzer $testsNodeAnalyzer,
+        private readonly BetterNodeFinder $betterNodeFinder,
     ) {
     }
 
@@ -74,37 +77,81 @@ CODE_SAMPLE
      */
     public function getNodeTypes(): array
     {
-        return [MethodCall::class];
+        return [Class_::class];
     }
 
     /**
-     * @param MethodCall $node
+     * @param Class_ $node
      */
-    public function refactor(Node $node): ?Node
+    public function refactor(Node $node): ?Class_
     {
         if (! $this->testsNodeAnalyzer->isInTestClass($node)) {
             return null;
         }
 
-        if (! $this->isName($node->name, 'expects')) {
-            return null;
+        $callIdsBeforeWith = $this->resolveCallIdsBeforeWith($node);
+        $hasChanged = false;
+
+        $this->traverseNodesWithCallable($node->getMethods(), function (Node $node) use (
+            $callIdsBeforeWith,
+            &$hasChanged
+        ): ?Expr {
+            if (! $node instanceof MethodCall || ! $this->isExpectsAny($node)) {
+                return null;
+            }
+
+            // with*() without expects() is deprecated in PHPUnit 13
+            if (in_array(spl_object_id($node), $callIdsBeforeWith, true)) {
+                return null;
+            }
+
+            $hasChanged = true;
+
+            return $node->var;
+        });
+
+        return $hasChanged ? $node : null;
+    }
+
+    /**
+     * @return int[]
+     */
+    private function resolveCallIdsBeforeWith(Class_ $class): array
+    {
+        $callIds = [];
+
+        /** @var MethodCall[] $methodCalls */
+        $methodCalls = $this->betterNodeFinder->findInstanceOf($class->getMethods(), MethodCall::class);
+        foreach ($methodCalls as $methodCall) {
+            if (! str_starts_with((string) $this->getName($methodCall->name), 'with')) {
+                continue;
+            }
+
+            $currentCall = $methodCall->var;
+            while ($currentCall instanceof MethodCall) {
+                $callIds[] = spl_object_id($currentCall);
+                $currentCall = $currentCall->var;
+            }
         }
 
-        if ($node->isPartialFunctionApplication()) {
-            return null;
+        return $callIds;
+    }
+
+    private function isExpectsAny(MethodCall $methodCall): bool
+    {
+        if (! $this->isName($methodCall->name, 'expects')) {
+            return false;
         }
 
-        if (count($node->args) !== 1) {
-            return null;
+        if ($methodCall->isPartialFunctionApplication()) {
+            return false;
         }
 
-        $onlyArgument = $node->getArgs()[0]
-            ->value;
-        if (! $this->isMethodCallOnVariableNamed($onlyArgument, 'this', 'any')) {
-            return null;
+        if (count($methodCall->args) !== 1) {
+            return false;
         }
 
-        return $node->var;
+        return $this->isMethodCallOnVariableNamed($methodCall->getArgs()[0]->value, 'this', 'any');
     }
 
     private function isMethodCallOnVariableNamed(Expr $expr, string $variableName, string $methodName): bool
