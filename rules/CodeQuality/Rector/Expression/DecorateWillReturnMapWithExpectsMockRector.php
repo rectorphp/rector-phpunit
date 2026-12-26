@@ -10,7 +10,6 @@ use PhpParser\Node\Expr\Array_;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
-use PhpParser\Node\Scalar\Int_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
 use PHPStan\Type\ObjectType;
@@ -70,7 +69,7 @@ final class SomeTest extends TestCase
     {
         $this->someMock = $this->createMock(SomeClass::class);
 
-        $this->someMock->expects($this->atLeast(2))
+        $this->someMock->expects($this->atLeastOnce())
             ->method("someMethod")
             ->willReturnMap([
                 ["arg1", "arg2", "result1"],
@@ -148,7 +147,6 @@ CODE_SAMPLE
             return false;
         }
 
-        // count values in will map arg
         $willReturnMapArg = $methodCall->getArgs()[0] ?? null;
         if (! $willReturnMapArg instanceof Arg) {
             return false;
@@ -158,17 +156,16 @@ CODE_SAMPLE
             return false;
         }
 
-        $array = $willReturnMapArg->value;
-        $mapCount = count($array->items);
+        // an empty map expects no call
+        if ($willReturnMapArg->value->items === []) {
+            return false;
+        }
 
+        // a map row is a possible call, not a required one
         $topmostCall->var = new MethodCall(
             $topmostCall->var,
             new Identifier('expects'),
-            [new Arg(new MethodCall(
-                new Variable('this'),
-                new Identifier('atLeast'),
-                [new Arg(new Int_($mapCount))]
-            ))]
+            [new Arg(new MethodCall(new Variable('this'), new Identifier('atLeastOnce')))]
         );
 
         return true;
