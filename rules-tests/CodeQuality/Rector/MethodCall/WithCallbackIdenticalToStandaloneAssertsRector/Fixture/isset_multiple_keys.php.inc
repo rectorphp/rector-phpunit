@@ -36,7 +36,6 @@ final class IssetMultipleKeys extends TestCase
             ->method('trans')
             ->with($this->callback(function ($args): bool {
                 $this->assertArrayHasKey('first', $args);
-                $this->assertNotNull($args['first']);
                 $this->assertArrayHasKey('second', $args);
                 $this->assertNotNull($args['second']);
                 $this->assertSame('some_value', $args['first']);
