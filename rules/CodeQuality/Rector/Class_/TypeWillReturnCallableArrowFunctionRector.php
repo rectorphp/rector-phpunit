@@ -5,15 +5,17 @@ declare(strict_types=1);
 namespace Rector\PHPUnit\CodeQuality\Rector\Class_;
 
 use PhpParser\Node;
+use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ArrowFunction;
 use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Return_;
-use PhpParser\NodeFinder;
 use PHPStan\Reflection\ClassReflection;
 use PHPStan\Type\MixedType;
 use PHPStan\Type\Type;
+use PHPStan\Type\UnionType;
+use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PHPStanStaticTypeMapper\Enum\TypeKind;
 use Rector\PHPUnit\CodeQuality\NodeAnalyser\MockedMethodTypeResolver;
 use Rector\PHPUnit\CodeQuality\NodeAnalyser\SetUpAssignedMockTypesResolver;
@@ -40,7 +42,8 @@ final class TypeWillReturnCallableArrowFunctionRector extends AbstractRector
         private readonly SetUpAssignedMockTypesResolver $setUpAssignedMockTypesResolver,
         private readonly MethodParametersAndReturnTypesResolver $methodParametersAndReturnTypesResolver,
         private readonly ReflectionResolver $reflectionResolver,
-        private readonly MockedMethodTypeResolver $mockedMethodTypeResolver
+        private readonly MockedMethodTypeResolver $mockedMethodTypeResolver,
+        private readonly BetterNodeFinder $betterNodeFinder,
     ) {
     }
 
@@ -270,14 +273,20 @@ CODE_SAMPLE
         Closure|ArrowFunction $functionLike,
         Type $returnType
     ): bool {
-        // find return functionLike, to check current type
-        $nodeFinder = new NodeFinder();
-        $returns = $nodeFinder->findInstanceOf($functionLike, Return_::class);
         $returnTypes = [];
-        foreach ($returns as $return) {
-            if ($return->expr instanceof Node) {
-                $returnTypes[] = $this->getType($return->expr);
+        foreach ($this->resolveReturnedExprs($functionLike) as $returnedExpr) {
+            $returnTypes[] = $this->getType($returnedExpr);
+        }
+
+        foreach ($returnTypes as $singleReturnType) {
+            // null in a type that does not accept it crashes
+            if ($singleReturnType->isNull()->yes() && $returnType->isSuperTypeOf($singleReturnType)->no()) {
+                return true;
             }
+        }
+
+        if ($this->hasNeverReturnedUnionedType($returnType, $returnTypes)) {
+            return true;
         }
 
         if (count($returnTypes) === 1) {
@@ -288,5 +297,45 @@ CODE_SAMPLE
         }
 
         return false;
+    }
+
+    /**
+     * @return Expr[]
+     */
+    private function resolveReturnedExprs(Closure|ArrowFunction $functionLike): array
+    {
+        if ($functionLike instanceof ArrowFunction) {
+            return [$functionLike->expr];
+        }
+
+        $returnedExprs = [];
+        foreach ($this->betterNodeFinder->findInstancesOfScoped($functionLike->stmts, Return_::class) as $return) {
+            if ($return->expr instanceof Expr) {
+                $returnedExprs[] = $return->expr;
+            }
+        }
+
+        return $returnedExprs;
+    }
+
+    /**
+     * E.g. "object|array|null" on a callback that returns only an object
+     *
+     * @param Type[] $returnedTypes
+     */
+    private function hasNeverReturnedUnionedType(Type $returnType, array $returnedTypes): bool
+    {
+        if (! $returnType instanceof UnionType || $returnedTypes === []) {
+            return false;
+        }
+
+        return array_any(
+            $returnType->getTypes(),
+            static fn (Type $unionedType): bool => array_all(
+                $returnedTypes,
+                static fn (Type $returnedType): bool => $unionedType->isSuperTypeOf($returnedType)
+                    ->no()
+            )
+        );
     }
 }

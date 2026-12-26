@@ -14,4 +14,14 @@ class SomeMockedClass
     {
         return $object;
     }
+
+    public function unionedReturn(string $name): object|array|null
+    {
+        return null;
+    }
+
+    public function nullableReturn(string $name): ?\stdClass
+    {
+        return null;
+    }
 }
