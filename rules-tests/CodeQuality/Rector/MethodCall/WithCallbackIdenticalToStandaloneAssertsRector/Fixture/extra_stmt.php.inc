@@ -39,7 +39,6 @@ final class ExtraStmt extends TestCase
                 $item = 100;
                 $this->assertCount(5, $args);
                 $this->assertArrayHasKey(0, $args);
-                $this->assertNotNull($args[0]);
                 $this->assertSame('some_value', $args[0]);
                 return true;
             }));
