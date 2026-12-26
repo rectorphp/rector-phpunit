@@ -135,6 +135,11 @@ CODE_SAMPLE
             return null;
         }
 
+        // can have any extra property, only the whole array tells there is none
+        if ($castedExprType->getClassName() === 'stdClass') {
+            return null;
+        }
+
         $assertedArrayValues = $this->valueResolver->getValue($array);
         if (! $this->hasAllKeysString($assertedArrayValues)) {
             return null;
