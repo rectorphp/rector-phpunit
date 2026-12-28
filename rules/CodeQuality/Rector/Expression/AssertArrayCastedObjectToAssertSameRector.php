@@ -104,6 +104,12 @@ CODE_SAMPLE
         }
 
         $args = $methodCall->getArgs();
+
+        // custom message would be lost
+        if (count($args) !== 2) {
+            return null;
+        }
+
         $firstArg = $args[0];
         if (! $firstArg->value instanceof Node\Expr\Array_) {
             return null;
