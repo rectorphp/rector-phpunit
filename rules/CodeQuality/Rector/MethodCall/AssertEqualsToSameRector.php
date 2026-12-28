@@ -38,11 +38,12 @@ use Rector\RuleDoc\RuleDefinition;
 final class AssertEqualsToSameRector extends AbstractRector
 {
     /**
+     * The assertNotEquals() is left out on purpose, as assertNotSame() is a weaker check, e.g. it passes on '' and null
+     *
      * @var array<string, string>
      */
     private const array RENAME_METHODS_MAP = [
         'assertEquals' => 'assertSame',
-        'assertNotEquals' => 'assertNotSame',
     ];
 
     /**
