@@ -135,8 +135,8 @@ CODE_SAMPLE
             return null;
         }
 
-        // can have any extra property, only the whole array tells there is none
-        if ($castedExprType->getClassName() === 'stdClass') {
+        // can have extra properties, only the whole array assert detects them
+        if ((new ObjectType('stdClass'))->isSuperTypeOf($castedExprType)->yes()) {
             return null;
         }
 
