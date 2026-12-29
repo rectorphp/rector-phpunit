@@ -165,8 +165,8 @@ CODE_SAMPLE
                 continue;
             }
 
-            // the mock can be configured later through the property
-            if ($parameter instanceof ParameterReflection && $this->isStoredInProperty(
+            // the mock can be configured in the called method, or later through the property
+            if ($parameter instanceof ParameterReflection && $this->isConfiguredOrStoredInOwnMethod(
                 $node,
                 $reflection,
                 $parameter->getName()
@@ -352,7 +352,7 @@ CODE_SAMPLE
         return $hasChanged ? $classMethod : null;
     }
 
-    private function isStoredInProperty(
+    private function isConfiguredOrStoredInOwnMethod(
         MethodCall|StaticCall|New_ $callLike,
         MethodReflection|FunctionReflection $reflection,
         string $parameterName
@@ -362,7 +362,7 @@ CODE_SAMPLE
         }
 
         $isSelfCall = ($callLike instanceof MethodCall && $this->isName($callLike->var, 'this'))
-            || ($callLike instanceof StaticCall && $this->isName($callLike->class, 'parent'));
+            || ($callLike instanceof StaticCall && $this->isNames($callLike->class, ['self', 'static', 'parent']));
         if (! $isSelfCall) {
             return false;
         }
@@ -376,6 +376,12 @@ CODE_SAMPLE
             return false;
         }
 
+        return $this->isCalledOn($parameterName, $classMethod)
+            || $this->isStoredInProperty($parameterName, $classMethod);
+    }
+
+    private function isStoredInProperty(string $variableName, ClassMethod $classMethod): bool
+    {
         $assigns = $this->betterNodeFinder->findInstanceOf((array) $classMethod->stmts, Assign::class);
 
         return array_any(
@@ -383,7 +389,7 @@ CODE_SAMPLE
             fn (Assign $assign): bool => $this->isPropertyAssignVar($assign->var)
                 && $this->betterNodeFinder->findFirst(
                     $assign->expr,
-                    fn (Node $node): bool => $node instanceof Variable && $this->isName($node, $parameterName)
+                    fn (Node $node): bool => $node instanceof Variable && $this->isName($node, $variableName)
                 ) instanceof Node
         );
     }
@@ -440,7 +446,8 @@ CODE_SAMPLE
                     return true;
                 }
 
-                if ($this->isCalledOn($parameter->getName(), $localClassMethod)) {
+                if ($this->isCalledOn($parameter->getName(), $localClassMethod)
+                    || $this->isStoredInProperty($parameter->getName(), $localClassMethod)) {
                     return true;
                 }
             }

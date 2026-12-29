@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Rector\PHPUnit\CodeQuality\NodeAnalyser;
 
+use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\ArrayItem;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Array_;
+use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\AssignRef;
 use PhpParser\Node\Expr\Closure;
@@ -225,7 +227,15 @@ final readonly class MockObjectExprDetector
                 }
 
                 $param = $this->matchParam($localClassMethod, $arg, $argIndex);
-                if ($param instanceof Param && $this->isParamExpected($param, $localClassMethod)) {
+                if (! $param instanceof Param) {
+                    continue;
+                }
+
+                // stored in a property, the mock can be configured later through it
+                if ($this->isParamExpected($param, $localClassMethod) || $this->isParamStoredInProperty(
+                    $param,
+                    $localClassMethod
+                )) {
                     return true;
                 }
             }
@@ -413,6 +423,30 @@ final readonly class MockObjectExprDetector
             fn (MethodCall $methodCall): bool => $this->nodeNameResolver->isName($methodCall->name, 'expects')
                 && $this->nodeComparator->areNodesEqual($methodCall->var, $param->var)
         );
+    }
+
+    private function isParamStoredInProperty(Param $param, ClassMethod $classMethod): bool
+    {
+        /** @var Assign[] $assigns */
+        $assigns = $this->betterNodeFinder->findInstancesOf((array) $classMethod->stmts, [Assign::class]);
+
+        return array_any(
+            $assigns,
+            fn (Assign $assign): bool => $this->isPropertyOrItsItem($assign->var)
+                && $this->betterNodeFinder->findFirst(
+                    $assign->expr,
+                    fn (Node $node): bool => $this->nodeComparator->areNodesEqual($node, $param->var)
+                ) instanceof Node
+        );
+    }
+
+    private function isPropertyOrItsItem(Expr $expr): bool
+    {
+        while ($expr instanceof ArrayDimFetch) {
+            $expr = $expr->var;
+        }
+
+        return $expr instanceof PropertyFetch;
     }
 
     private function isVariableNamed(Expr $expr, string $variableName): bool
