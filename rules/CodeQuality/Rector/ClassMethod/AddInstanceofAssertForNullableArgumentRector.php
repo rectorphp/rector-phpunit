@@ -6,6 +6,7 @@ namespace Rector\PHPUnit\CodeQuality\Rector\ClassMethod;
 
 use PhpParser\Node;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\ClassMethod;
@@ -273,11 +274,11 @@ CODE_SAMPLE
             return null;
         }
 
-        if (! $stmt->expr instanceof MethodCall) {
+        $methodCall = $stmt->expr;
+        if (! $methodCall instanceof MethodCall && ! $methodCall instanceof StaticCall) {
             return null;
         }
 
-        $methodCall = $stmt->expr;
         if (! $this->isName($methodCall->name, 'assertInstanceOf')) {
             return null;
         }

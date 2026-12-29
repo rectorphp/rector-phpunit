@@ -8,6 +8,7 @@ use PhpParser\Node;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name\FullyQualified;
@@ -93,11 +94,15 @@ CODE_SAMPLE
 
         $hasChanged = false;
         foreach ($node->stmts as $key => $stmt) {
-            if (! $stmt instanceof Expression || ! $stmt->expr instanceof MethodCall) {
+            if (! $stmt instanceof Expression) {
                 continue;
             }
 
             $methodCall = $stmt->expr;
+            if (! $this->testsNodeAnalyzer->isMethodCallOrTestCaseStaticCall($methodCall)) {
+                continue;
+            }
+
             $className = $this->matchNullableObjectClassName($methodCall);
             if ($className === null) {
                 continue;
@@ -129,7 +134,7 @@ CODE_SAMPLE
         return $node;
     }
 
-    private function matchNullableObjectClassName(MethodCall $methodCall): ?string
+    private function matchNullableObjectClassName(MethodCall|StaticCall $methodCall): ?string
     {
         if (! $this->isNames($methodCall->name, ['assertNotEmpty', 'assertNotNull'])) {
             return null;
@@ -168,8 +173,11 @@ CODE_SAMPLE
         return $pureType->getClassName();
     }
 
-    private function isSameAssertInstanceOf(Expression $nextStmt, MethodCall $methodCall, string $className): bool
-    {
+    private function isSameAssertInstanceOf(
+        Expression $nextStmt,
+        MethodCall|StaticCall $methodCall,
+        string $className
+    ): bool {
         $assertedExpr = $methodCall->getArgs()[0]->value;
         if (! $assertedExpr instanceof Variable) {
             return false;
@@ -187,7 +195,7 @@ CODE_SAMPLE
         ) instanceof Expression;
     }
 
-    private function refactorToAssertInstanceOf(MethodCall $methodCall, string $className): void
+    private function refactorToAssertInstanceOf(MethodCall|StaticCall $methodCall, string $className): void
     {
         $firstArg = $methodCall->getArgs()[0];
         $customMessageArg = $methodCall->getArgs()[1] ?? null;

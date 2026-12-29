@@ -9,6 +9,7 @@ use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Closure;
 use PhpParser\Node\Expr\Instanceof_;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Return_;
@@ -105,7 +106,11 @@ CODE_SAMPLE
                 );
             }
 
-            $arg->value = $this->nodeFactory->createMethodCall('this', 'isInstanceOf', [$instanceCheckedClassName]);
+            $arg->value = $arg->value instanceof StaticCall
+                ? new StaticCall($arg->value->class, 'isInstanceOf', $this->nodeFactory->createArgs([
+                    $instanceCheckedClassName,
+                ]))
+                : $this->nodeFactory->createMethodCall('this', 'isInstanceOf', [$instanceCheckedClassName]);
             $hasChanged = true;
         }
 
@@ -118,7 +123,10 @@ CODE_SAMPLE
 
     private function matchCallbackSoleInstanceofCheckClassName(Expr $expr): Node|null|Name
     {
-        if (! $expr instanceof MethodCall || ! $this->isName($expr->name, 'callback')) {
+        if (! $this->testsNodeAnalyzer->isMethodCallOrTestCaseStaticCall($expr) || ! $this->isName(
+            $expr->name,
+            'callback'
+        )) {
             return null;
         }
 
@@ -150,7 +158,7 @@ CODE_SAMPLE
             }
 
             $firstStmtExpr = $firstStmt->expr;
-            if (! $firstStmtExpr instanceof MethodCall) {
+            if (! $this->testsNodeAnalyzer->isMethodCallOrTestCaseStaticCall($firstStmtExpr)) {
                 return null;
             }
 
