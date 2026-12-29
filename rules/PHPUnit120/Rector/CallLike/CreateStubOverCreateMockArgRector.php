@@ -16,6 +16,7 @@ use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Expr\StaticPropertyFetch;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
@@ -376,22 +377,15 @@ CODE_SAMPLE
             return false;
         }
 
+        // the items of a variadic param are hard to follow, be safe
+        foreach ($classMethod->params as $param) {
+            if ($param->variadic && $this->isName($param->var, $parameterName)) {
+                return true;
+            }
+        }
+
         return $this->isCalledOn($parameterName, $classMethod)
-            || $this->isStoredInProperty($parameterName, $classMethod);
-    }
-
-    private function isStoredInProperty(string $variableName, ClassMethod $classMethod): bool
-    {
-        $assigns = $this->betterNodeFinder->findInstanceOf((array) $classMethod->stmts, Assign::class);
-
-        return array_any(
-            $assigns,
-            fn (Assign $assign): bool => $this->isPropertyAssignVar($assign->var)
-                && $this->betterNodeFinder->findFirst(
-                    $assign->expr,
-                    fn (Node $node): bool => $node instanceof Variable && $this->isName($node, $variableName)
-                ) instanceof Node
-        );
+            || $this->mockObjectExprDetector->isVariableStoredInClass($parameterName, $classMethod);
     }
 
     private function isConfiguredInLocalMethod(Expr $expr, ClassMethod $classMethod): bool
@@ -447,7 +441,10 @@ CODE_SAMPLE
                 }
 
                 if ($this->isCalledOn($parameter->getName(), $localClassMethod)
-                    || $this->isStoredInProperty($parameter->getName(), $localClassMethod)) {
+                    || $this->mockObjectExprDetector->isVariableStoredInClass(
+                        $parameter->getName(),
+                        $localClassMethod
+                    )) {
                     return true;
                 }
             }
@@ -483,6 +480,6 @@ CODE_SAMPLE
             $expr = $expr->var;
         }
 
-        return $expr instanceof PropertyFetch;
+        return $expr instanceof PropertyFetch || $expr instanceof StaticPropertyFetch;
     }
 }
