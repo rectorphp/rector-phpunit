@@ -154,6 +154,12 @@ CODE_SAMPLE
             return null;
         }
 
+        // assertNotEmpty() counts the items of a Countable, assertInstanceOf() would allow an empty one
+        if ($this->isName($methodCall->name, 'assertNotEmpty')
+            && (new ObjectType('Countable'))->isSuperTypeOf($pureType)->yes()) {
+            return null;
+        }
+
         // anonymous class has no writable class name, PHPStan uses an internal AnonymousClass<hash> name
         if ($pureType->getClassReflection() instanceof ClassReflection && $pureType->getClassReflection()->isAnonymous()) {
             return null;
