@@ -117,6 +117,10 @@ CODE_SAMPLE
             }
 
             $firstKey = array_key_first($expectations);
+            if ($firstKey === null) {
+                continue;
+            }
+
             if (count($sequence) === 1) {
                 $this->replaceAtWithOnce($sequence[0]);
                 $hasChanged = true;

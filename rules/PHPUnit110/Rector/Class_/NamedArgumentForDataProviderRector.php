@@ -187,7 +187,12 @@ final class NamedArgumentForDataProviderRector extends AbstractRector implements
                 continue;
             }
 
-            $variables[$this->getName($stmt->expr->var)] = $stmt->expr->expr;
+            $variableName = $this->getName($stmt->expr->var);
+            if ($variableName === null) {
+                continue;
+            }
+
+            $variables[$variableName] = $stmt->expr->expr;
         }
 
         return $variables;
