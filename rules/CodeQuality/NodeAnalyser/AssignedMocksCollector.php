@@ -68,6 +68,10 @@ final readonly class AssignedMocksCollector
             }
 
             $mockedVariableName = $this->nodeNameResolver->getName($assign->var);
+            if ($mockedVariableName === null) {
+                continue;
+            }
+
             $mockedVariablesToTypes[$mockedVariableName] = $mockedClass;
         }
 

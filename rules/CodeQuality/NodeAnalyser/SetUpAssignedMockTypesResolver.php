@@ -63,6 +63,10 @@ final readonly class SetUpAssignedMockTypesResolver
             }
 
             $propertyOrVariableName = $this->resolvePropertyOrVariableName($assign->var);
+            if ($propertyOrVariableName === null) {
+                continue;
+            }
+
             $mockedClass = $this->nodeNameResolver->getName($mockedClassNameExpr->class);
 
             Assert::string($mockedClass);

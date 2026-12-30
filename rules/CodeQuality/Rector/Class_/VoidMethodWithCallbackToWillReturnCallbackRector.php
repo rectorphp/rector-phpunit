@@ -292,7 +292,7 @@ CODE_SAMPLE
         });
 
         // drop a now-empty trailing "return;"
-        $lastStmt = $closure->stmts[array_key_last($closure->stmts)] ?? null;
+        $lastStmt = array_last($closure->stmts) ?? null;
         if ($lastStmt instanceof Return_ && ! $lastStmt->expr instanceof Expr) {
             array_pop($closure->stmts);
         }

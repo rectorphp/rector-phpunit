@@ -67,6 +67,10 @@ final readonly class UsedVariablesResolver
             }
 
             $usedVariableName = $this->nodeNameResolver->getName($usedVariable);
+            if ($usedVariableName === null) {
+                continue;
+            }
+
             $uniqueUsedVariables[$usedVariableName] = $usedVariable;
         }
 
