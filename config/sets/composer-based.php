@@ -233,6 +233,11 @@ return RectorConfig::configure()
         new MethodCallRename('PHPUnit\Framework\Assert', 'assertObjectNotHasAttribute', 'assertObjectNotHasProperty'),
     ], 'phpunit/phpunit', '>=10.1')
 
+    // the Builder\InvocationMocker class was replaced by the InvocationStubber interface in PHPUnit 12.1
+    ->withComposerBasedRule(RenameClassRector::class, [
+        'PHPUnit\Framework\MockObject\Builder\InvocationMocker' => 'PHPUnit\Framework\MockObject\InvocationStubber',
+    ], 'phpunit/phpunit', '>=12.1')
+
     // the expectExceptionMessageIsOrContains() method was added in PHPUnit 13.2
     // @see https://github.com/sebastianbergmann/phpunit/issues/6560
     ->withComposerBasedRule(RenameMethodRector::class, [
