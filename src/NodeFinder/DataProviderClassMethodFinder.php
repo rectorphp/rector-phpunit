@@ -59,6 +59,25 @@ final readonly class DataProviderClassMethodFinder
     }
 
     /**
+     * Names used by test methods of the parent classes
+     *
+     * @return string[]
+     */
+    public function findInheritedDataProviderNames(Class_ $class): array
+    {
+        $dataProviderMethodNames = [];
+
+        foreach ($this->resolveParentAbstractClasses($class) as $parentClass) {
+            $dataProviderMethodNames = [
+                ...$dataProviderMethodNames,
+                ...$this->resolverDataProviderClassMethodNames($parentClass),
+            ];
+        }
+
+        return $dataProviderMethodNames;
+    }
+
+    /**
      * @return string[]
      */
     public function findDataProviderNamesForClassMethod(ClassMethod $classMethod): array
