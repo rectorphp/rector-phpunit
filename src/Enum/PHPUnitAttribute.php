@@ -36,6 +36,10 @@ final class PHPUnitAttribute
 
     public const string DATA_PROVIDER = 'PHPUnit\Framework\Attributes\DataProvider';
 
+    public const string COVERS_CLASS = 'PHPUnit\Framework\Attributes\CoversClass';
+
+    public const string COVERS_TRAIT = 'PHPUnit\Framework\Attributes\CoversTrait';
+
     public const string DEPENDS = 'PHPUnit\Framework\Attributes\Depends';
 
     public const string BEFORE = 'PHPUnit\Framework\Attributes\Before';
