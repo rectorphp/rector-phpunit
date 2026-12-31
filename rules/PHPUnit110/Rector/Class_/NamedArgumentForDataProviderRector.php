@@ -15,7 +15,9 @@ use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
+use PhpParser\Node\Stmt\Foreach_;
 use PhpParser\Node\Stmt\Return_;
+use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PHPUnit\NodeAnalyzer\TestsNodeAnalyzer;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -40,6 +42,7 @@ final class NamedArgumentForDataProviderRector extends AbstractRector implements
 
     public function __construct(
         private readonly TestsNodeAnalyzer $testsNodeAnalyzer,
+        private readonly BetterNodeFinder $betterNodeFinder,
     ) {
     }
 
@@ -333,14 +336,31 @@ final class NamedArgumentForDataProviderRector extends AbstractRector implements
         $stmts = $classMethod->getStmts() ?? [];
         $resolvedVariables = $this->getResolvedVariables($stmts);
 
-        foreach ($stmts as $stmt) {
-            if ($stmt instanceof Expression && $stmt->expr instanceof Yield_) {
-                $arrayItem = $stmt->expr->value;
-                if ($arrayItem instanceof Array_) {
-                    yield $arrayItem;
-                }
+        foreach ($this->betterNodeFinder->findInstancesOfInFunctionLikeScoped($classMethod, Yield_::class) as $yield) {
+            if ($yield->value instanceof Array_) {
+                yield $yield->value;
+            }
+        }
+
+        foreach ($this->betterNodeFinder->findInstancesOfInFunctionLikeScoped($classMethod, Foreach_::class) as $foreach) {
+            $variableName = $this->matchYieldedVariableName($foreach);
+            if ($variableName === null || ! isset($resolvedVariables[$variableName])) {
+                continue;
             }
 
+            // the array is read or changed elsewhere, its keys might be needed there
+            if (! $this->isOnlyAssignedAndIterated($classMethod, $variableName)) {
+                continue;
+            }
+
+            foreach ($resolvedVariables[$variableName]->items as $arrayItem) {
+                if ($arrayItem->value instanceof Array_) {
+                    yield $arrayItem->value;
+                }
+            }
+        }
+
+        foreach ($stmts as $stmt) {
             if ($stmt instanceof Return_ && $stmt->expr instanceof Array_) {
                 $dataProviderTestCases = $stmt->expr;
 
@@ -367,5 +387,40 @@ final class NamedArgumentForDataProviderRector extends AbstractRector implements
                 }
             }
         }
+    }
+
+    /**
+     * Matches "$cases" in: foreach ($cases as $key => $case) { yield $key => $case; }
+     */
+    private function matchYieldedVariableName(Foreach_ $foreach): ?string
+    {
+        if ($foreach->byRef || ! $foreach->expr instanceof Variable || ! $foreach->valueVar instanceof Variable) {
+            return null;
+        }
+
+        if (count($foreach->stmts) !== 1) {
+            return null;
+        }
+
+        $onlyStmt = $foreach->stmts[0];
+        if (! $onlyStmt instanceof Expression || ! $onlyStmt->expr instanceof Yield_) {
+            return null;
+        }
+
+        if (! $this->nodeComparator->areNodesEqual($onlyStmt->expr->value, $foreach->valueVar)) {
+            return null;
+        }
+
+        return $this->getName($foreach->expr);
+    }
+
+    private function isOnlyAssignedAndIterated(ClassMethod $classMethod, string $variableName): bool
+    {
+        $variables = $this->betterNodeFinder->find(
+            $classMethod,
+            fn (Node $node): bool => $node instanceof Variable && $this->isName($node, $variableName)
+        );
+
+        return count($variables) === 2;
     }
 }
