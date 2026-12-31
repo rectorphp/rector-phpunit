@@ -33,6 +33,7 @@ use Rector\PHPUnit\PHPUnit120\Rector\Class_\CoversClassOnTraitToCoversTraitRecto
 use Rector\PHPUnit\PHPUnit120\Rector\Class_\PropertyCreateMockToCreateStubRector;
 use Rector\PHPUnit\PHPUnit120\Rector\Class_\RemoveOverrideFinalConstructTestCaseRector;
 use Rector\PHPUnit\PHPUnit120\Rector\ClassMethod\ExpressionCreateMockToCreateStubRector;
+use Rector\PHPUnit\PHPUnit120\Rector\MethodCall\GetMockForAbstractClassToGetMockRector;
 use Rector\PHPUnit\PHPUnit120\Rector\New_\IsTypeStringToNativeTypeEnumRector;
 use Rector\PHPUnit\PHPUnit120\Rector\Property\MockObjectVarToStubRector;
 use Rector\PHPUnit\PHPUnit50\Rector\StaticCall\GetMockRector;
@@ -95,6 +96,9 @@ return RectorConfig::configure()
 
         // the CoversClass attribute accepts only classes since PHPUnit 12.0
         CoversClassOnTraitToCoversTraitRector::class,
+
+        // the getMockForAbstractClass() method was deprecated in PHPUnit 10.1 and removed in PHPUnit 12.0
+        GetMockForAbstractClassToGetMockRector::class,
 
         // the TestCase::__construct() is final since PHPUnit 12.0.3
         RemoveOverrideFinalConstructTestCaseRector::class,
