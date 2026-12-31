@@ -30,6 +30,7 @@ use Rector\PHPUnit\PHPUnit120\Rector\Class_\AllowMockObjectsForDataProviderRecto
 use Rector\PHPUnit\PHPUnit120\Rector\Class_\AllowMockObjectsWhereParentClassRector;
 use Rector\PHPUnit\PHPUnit120\Rector\Class_\AssertIsTypeMethodCallRector;
 use Rector\PHPUnit\PHPUnit120\Rector\Class_\CoversClassOnTraitToCoversTraitRector;
+use Rector\PHPUnit\PHPUnit120\Rector\Class_\DisableArgumentCountValidationForSharedDataProviderRector;
 use Rector\PHPUnit\PHPUnit120\Rector\Class_\PropertyCreateMockToCreateStubRector;
 use Rector\PHPUnit\PHPUnit120\Rector\Class_\RemoveOverrideFinalConstructTestCaseRector;
 use Rector\PHPUnit\PHPUnit120\Rector\ClassMethod\ExpressionCreateMockToCreateStubRector;
@@ -98,6 +99,9 @@ return RectorConfig::configure()
 
         // the TestCase::__construct() is final since PHPUnit 12.0.3
         RemoveOverrideFinalConstructTestCaseRector::class,
+
+        // the data provider argument count validation can be disabled since PHPUnit 12.4
+        DisableArgumentCountValidationForSharedDataProviderRector::class,
 
         // the any() matcher was deprecated in PHPUnit 12.5
         AnyMatcherToNewAnyInvokedCountRector::class,
