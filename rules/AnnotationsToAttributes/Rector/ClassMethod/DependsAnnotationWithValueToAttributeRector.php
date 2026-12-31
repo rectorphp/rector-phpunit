@@ -15,6 +15,7 @@ use Rector\BetterPhpDocParser\PhpDocInfo\PhpDocInfoFactory;
 use Rector\BetterPhpDocParser\PhpDocManipulator\PhpDocTagRemover;
 use Rector\Comments\NodeDocBlock\DocBlockUpdater;
 use Rector\PhpAttribute\NodeFactory\PhpAttributeGroupFactory;
+use Rector\PHPUnit\NodeAnalyzer\ExistingAttributeFilter;
 use Rector\PHPUnit\NodeAnalyzer\TestsNodeAnalyzer;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
@@ -37,7 +38,8 @@ final class DependsAnnotationWithValueToAttributeRector extends AbstractRector i
         private readonly PhpDocTagRemover $phpDocTagRemover,
         private readonly DocBlockUpdater $docBlockUpdater,
         private readonly PhpDocInfoFactory $phpDocInfoFactory,
-        private readonly ReflectionProvider $reflectionProvider
+        private readonly ReflectionProvider $reflectionProvider,
+        private readonly ExistingAttributeFilter $existingAttributeFilter,
     ) {
     }
 
@@ -135,7 +137,10 @@ CODE_SAMPLE
                     $attributeNameAndItems[0],
                     $attributeNameAndItems[1]
                 );
-                $classMethod->attrGroups[] = $attributeGroup;
+                $classMethod->attrGroups = [
+                    ...$classMethod->attrGroups,
+                    ...$this->existingAttributeFilter->filter($classMethod, [$attributeGroup]),
+                ];
 
                 // cleanup
                 $this->phpDocTagRemover->removeTagValueFromNode($phpDocInfo, $desiredTagValueNode);

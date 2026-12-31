@@ -15,6 +15,7 @@ use Rector\BetterPhpDocParser\PhpDocManipulator\PhpDocTagRemover;
 use Rector\Comments\NodeDocBlock\DocBlockUpdater;
 use Rector\Contract\Rector\ConfigurableRectorInterface;
 use Rector\PhpAttribute\NodeFactory\PhpAttributeGroupFactory;
+use Rector\PHPUnit\NodeAnalyzer\ExistingAttributeFilter;
 use Rector\PHPUnit\NodeAnalyzer\TestsNodeAnalyzer;
 use Rector\PHPUnit\ValueObject\AnnotationWithValueToAttribute;
 use Rector\Rector\AbstractRector;
@@ -43,7 +44,8 @@ final class AnnotationWithValueToAttributeRector extends AbstractRector implemen
         private readonly PhpAttributeGroupFactory $phpAttributeGroupFactory,
         private readonly DocBlockUpdater $docBlockUpdater,
         private readonly PhpDocInfoFactory $phpDocInfoFactory,
-        private readonly TestsNodeAnalyzer $testsNodeAnalyzer
+        private readonly TestsNodeAnalyzer $testsNodeAnalyzer,
+        private readonly ExistingAttributeFilter $existingAttributeFilter,
     ) {
     }
 
@@ -177,11 +179,11 @@ CODE_SAMPLE
                     [$attributeValue]
                 );
 
-                if ($annotationWithValueToAttribute->getIsOnClassLevel()) {
-                    $class->attrGroups = array_merge($class->attrGroups, [$attributeGroup]);
-                } else {
-                    $classOrClass->attrGroups = array_merge($classOrClass->attrGroups, [$attributeGroup]);
-                }
+                $targetNode = $annotationWithValueToAttribute->getIsOnClassLevel() ? $class : $classOrClass;
+                $targetNode->attrGroups = [
+                    ...$targetNode->attrGroups,
+                    ...$this->existingAttributeFilter->filter($targetNode, [$attributeGroup]),
+                ];
 
                 // cleanup
                 $this->phpDocTagRemover->removeTagValueFromNode($phpDocInfo, $desiredTagValueNode);
