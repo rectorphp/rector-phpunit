@@ -23,8 +23,6 @@ namespace Rector\PHPUnit\Tests\AnnotationsToAttributes\Rector\Class_\AnnotationW
 use PHPUnit\Framework\TestCase;
 
 #[\PHPUnit\Framework\Attributes\BackupGlobals(true)]
-#[\PHPUnit\Framework\Attributes\BackupGlobals(true)]
-#[\PHPUnit\Framework\Attributes\BackupGlobals(false)]
 #[\PHPUnit\Framework\Attributes\BackupGlobals(false)]
 final class SomeTest extends TestCase
 {
