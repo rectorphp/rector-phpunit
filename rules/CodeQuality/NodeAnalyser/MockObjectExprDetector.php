@@ -13,9 +13,11 @@ use PhpParser\Node\Expr\ArrayDimFetch;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\AssignRef;
 use PhpParser\Node\Expr\Closure;
+use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
 use PhpParser\Node\Expr\StaticCall;
+use PhpParser\Node\Expr\StaticPropertyFetch;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Param;
@@ -231,11 +233,17 @@ final readonly class MockObjectExprDetector
                     continue;
                 }
 
-                // stored in a property, the mock can be configured later through it
-                if ($this->isParamExpected($param, $localClassMethod) || $this->isParamStoredInProperty(
-                    $param,
-                    $localClassMethod
-                )) {
+                // the items of a variadic param are hard to follow, be safe
+                if ($param->variadic) {
+                    return true;
+                }
+
+                if ($this->isParamExpected($param, $localClassMethod)) {
+                    return true;
+                }
+
+                $paramName = $this->nodeNameResolver->getName($param->var);
+                if ($paramName === null || $this->isVariableStoredInClass($paramName, $localClassMethod)) {
                     return true;
                 }
             }
@@ -425,19 +433,68 @@ final readonly class MockObjectExprDetector
         );
     }
 
-    private function isParamStoredInProperty(Param $param, ClassMethod $classMethod): bool
+    /**
+     * The mock can be configured later through a property, or in the own method it is passed to, e.g.
+     * $this->item = $item, self::$items[] = $item, array_push($this->items, $item) or $this->setItem($item)
+     */
+    public function isVariableStoredInClass(string $variableName, ClassMethod $classMethod): bool
     {
-        /** @var Assign[] $assigns */
-        $assigns = $this->betterNodeFinder->findInstancesOf((array) $classMethod->stmts, [Assign::class]);
+        return $this->betterNodeFinder->findFirst((array) $classMethod->stmts, function (Node $node) use (
+            $variableName
+        ): bool {
+            if ($node instanceof Assign) {
+                return $this->isPropertyOrItsItem($node->var) && $this->hasVariableNamed($node->expr, $variableName);
+            }
 
-        return array_any(
-            $assigns,
-            fn (Assign $assign): bool => $this->isPropertyOrItsItem($assign->var)
-                && $this->betterNodeFinder->findFirst(
-                    $assign->expr,
-                    fn (Node $node): bool => $this->nodeComparator->areNodesEqual($node, $param->var)
-                ) instanceof Node
-        );
+            if ($node instanceof FuncCall) {
+                if (! $this->nodeNameResolver->isNames($node, ['array_push', 'array_unshift'])
+                    || $node->isPartialFunctionApplication()) {
+                    return false;
+                }
+
+                $args = $node->getArgs();
+                return isset($args[0]) && $this->isPropertyOrItsItem($args[0]->value) && array_any(
+                    array_slice($args, 1),
+                    fn (Arg $arg): bool => $this->hasVariableNamed($arg->value, $variableName)
+                );
+            }
+
+            if (! $node instanceof MethodCall && ! $node instanceof StaticCall) {
+                return false;
+            }
+
+            if ($node->isPartialFunctionApplication() || ! $this->isOwnCall($node)) {
+                return false;
+            }
+
+            // assertions only read the mock
+            $methodName = $this->nodeNameResolver->getName($node->name);
+            if ($methodName !== null && str_starts_with($methodName, 'assert')) {
+                return false;
+            }
+
+            return array_any(
+                $node->getArgs(),
+                fn (Arg $arg): bool => $this->hasVariableNamed($arg->value, $variableName)
+            );
+        }) instanceof Node;
+    }
+
+    private function hasVariableNamed(Expr $expr, string $variableName): bool
+    {
+        return $this->betterNodeFinder->findFirst(
+            $expr,
+            fn (Node $node): bool => $node instanceof Expr && $this->isVariableNamed($node, $variableName)
+        ) instanceof Node;
+    }
+
+    private function isOwnCall(MethodCall|StaticCall $callLike): bool
+    {
+        if ($callLike instanceof MethodCall) {
+            return $this->isVariableNamed($callLike->var, 'this');
+        }
+
+        return $this->nodeNameResolver->isNames($callLike->class, ['self', 'static', 'parent']);
     }
 
     private function isPropertyOrItsItem(Expr $expr): bool
@@ -446,7 +503,7 @@ final readonly class MockObjectExprDetector
             $expr = $expr->var;
         }
 
-        return $expr instanceof PropertyFetch;
+        return $expr instanceof PropertyFetch || $expr instanceof StaticPropertyFetch;
     }
 
     private function isVariableNamed(Expr $expr, string $variableName): bool
