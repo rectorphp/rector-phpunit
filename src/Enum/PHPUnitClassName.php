@@ -15,6 +15,10 @@ final class PHPUnitClassName
 
     public const string ASSERT = 'PHPUnit\Framework\Assert';
 
+    public const string IS_TYPE = 'PHPUnit\Framework\Constraint\IsType';
+
+    public const string NATIVE_TYPE = 'PHPUnit\Framework\NativeType';
+
     public const string INVOCATION_ORDER = 'PHPUnit\Framework\MockObject\Rule\InvocationOrder';
 
     public const string INVOCATION_MOCKER = 'PHPUnit\Framework\MockObject\Builder\InvocationMocker';
