@@ -11,6 +11,7 @@ use Rector\PHPUnit\CodeQuality\Rector\Class_\ConstructClassMethodToSetUpTestCase
 use Rector\PHPUnit\CodeQuality\Rector\Class_\InlineStubPropertyToCreateStubMethodCallRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\NarrowUnusedSetUpDefinedPropertyRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\PreferPHPUnitThisCallRector;
+use Rector\PHPUnit\CodeQuality\Rector\Class_\RemoveExtraDataProviderItemsRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\RemoveNeverUsedMockPropertyRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\SingleMockPropertyTypeRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\TestWithToDataProviderRector;
@@ -159,6 +160,7 @@ return static function (RectorConfig $rectorConfig): void {
         DecorateWillReturnMapWithExpectsMockRector::class,
 
         // dead code
+        RemoveExtraDataProviderItemsRector::class,
         RemoveNeverUsedMockPropertyRector::class,
         RemoveStandaloneCreateMockRector::class,
 
