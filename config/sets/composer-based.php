@@ -15,6 +15,7 @@ use Rector\PHPUnit\CodeQuality\Rector\MethodCall\RemoveExpectAnyFromMockRector;
 use Rector\PHPUnit\PHPUnit100\Rector\Class_\AddProphecyTraitRector;
 use Rector\PHPUnit\PHPUnit100\Rector\Class_\ParentTestClassConstructorRector;
 use Rector\PHPUnit\PHPUnit100\Rector\Class_\PublicDataProviderClassMethodRector;
+use Rector\PHPUnit\PHPUnit100\Rector\Class_\RenamePrivateMethodTakenByTestCaseRector;
 use Rector\PHPUnit\PHPUnit100\Rector\Class_\StaticDataProviderClassMethodRector;
 use Rector\PHPUnit\PHPUnit100\Rector\MethodCall\PropertyExistsWithoutAssertRector;
 use Rector\PHPUnit\PHPUnit100\Rector\MethodCall\RemoveSetMethodsMethodCallRector;
@@ -162,6 +163,7 @@ return RectorConfig::configure()
         RemoveSetMethodsMethodCallRector::class,
         PropertyExistsWithoutAssertRector::class,
         ParentTestClassConstructorRector::class,
+        RenamePrivateMethodTakenByTestCaseRector::class,
 
         // PHPUnit 11.0
         NamedArgumentForDataProviderRector::class,
