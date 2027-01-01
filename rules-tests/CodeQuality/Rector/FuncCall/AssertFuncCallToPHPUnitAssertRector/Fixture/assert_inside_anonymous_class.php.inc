@@ -23,6 +23,7 @@ final class AssertInsideAnonymousClass extends TestCase
 
 namespace Rector\PHPUnit\Tests\CodeQuality\Rector\FuncCall\AssertFuncCallToPHPUnitAssertRector\Fixture;
 
+use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\TestCase;
 
 final class AssertInsideAnonymousClass extends TestCase
@@ -32,7 +33,7 @@ final class AssertInsideAnonymousClass extends TestCase
         return new class($response) {
             public function __construct($response)
             {
-                \PHPUnit\Framework\Assert::assertTrue((bool) $response);
+                Assert::assertTrue((bool) $response);
             }
         };
     }

@@ -18,13 +18,14 @@ final class Fixture extends TestCase
 
 namespace Rector\PHPUnit\Tests\PHPUnit120\Rector\Assign\AnyMatcherToNewAnyInvokedCountRector\Fixture;
 
+use PHPUnit\Framework\MockObject\Rule\AnyInvokedCount;
 use PHPUnit\Framework\TestCase;
 
 final class Fixture extends TestCase
 {
     public function test(): void
     {
-        $matcher = new \PHPUnit\Framework\MockObject\Rule\AnyInvokedCount();
+        $matcher = new AnyInvokedCount();
     }
 }
 

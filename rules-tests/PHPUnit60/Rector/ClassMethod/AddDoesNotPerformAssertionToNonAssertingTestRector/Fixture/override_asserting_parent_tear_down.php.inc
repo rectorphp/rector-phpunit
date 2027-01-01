@@ -23,6 +23,7 @@ class OverrideAssertingParentTearDown extends AbstractClassWithAssertingTearDown
 
 namespace Rector\PHPUnit\Tests\PHPUnit60\Rector\ClassMethod\AddDoesNotPerformAssertionToNonAssertingTestRector\Fixture;
 
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use Rector\PHPUnit\Tests\PHPUnit60\Rector\ClassMethod\AddDoesNotPerformAssertionToNonAssertingTestRector\Source\AbstractClassWithAssertingTearDown;
 
 class OverrideAssertingParentTearDown extends AbstractClassWithAssertingTearDown
@@ -32,7 +33,7 @@ class OverrideAssertingParentTearDown extends AbstractClassWithAssertingTearDown
         $this->value = null;
     }
 
-    #[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
+    #[DoesNotPerformAssertions]
     public function testSomething()
     {
         $value = 5;

@@ -21,14 +21,15 @@ final class SimpleContext implements Context
 namespace Rector\PHPUnit\Tests\CodeQuality\Rector\FuncCall\AssertFuncCallToPHPUnitAssertRector\Fixture;
 
 use Behat\Behat\Context\Context;
+use PHPUnit\Framework\Assert;
 
 final class SimpleContext implements Context
 {
     public function some($response)
     {
-        \PHPUnit\Framework\Assert::assertInstanceOf(\DateTime::class, $response);
+        Assert::assertInstanceOf(\DateTime::class, $response);
 
-        \PHPUnit\Framework\Assert::assertInstanceOf(\DateTimeInterface::class, $response, 'extra message');
+        Assert::assertInstanceOf(\DateTimeInterface::class, $response, 'extra message');
     }
 }
 

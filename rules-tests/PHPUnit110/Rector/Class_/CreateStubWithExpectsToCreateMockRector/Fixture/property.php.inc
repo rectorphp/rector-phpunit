@@ -27,13 +27,14 @@ final class Property extends TestCase
 
 namespace Rector\PHPUnit\Tests\PHPUnit110\Rector\Class_\CreateStubWithExpectsToCreateMockRector\Fixture;
 
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 use Rector\PHPUnit\Tests\PHPUnit110\Rector\Class_\CreateStubWithExpectsToCreateMockRector\Source\SomeUser;
 
 final class Property extends TestCase
 {
-    private \PHPUnit\Framework\MockObject\MockObject $user;
+    private MockObject $user;
 
     protected function setUp(): void
     {

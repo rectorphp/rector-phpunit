@@ -45,7 +45,7 @@ final class InlineUsedInCalls extends TestCase
 
     public function testAnother()
     {
-        $someStub = $this->createStub(\Rector\PHPUnit\Tests\CodeQuality\Rector\Class_\InlineStubPropertyToCreateStubMethodCallRector\Source\NotRelevantClass::class);
+        $someStub = $this->createStub(NotRelevantClass::class);
         $anotherObject = new NotRelevantClass($someStub);
 
         $this->runThis($someStub);

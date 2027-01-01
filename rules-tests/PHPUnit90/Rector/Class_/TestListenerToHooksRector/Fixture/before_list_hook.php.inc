@@ -65,8 +65,11 @@ use PHPUnit\Framework\Test;
 use PHPUnit\Framework\TestListener;
 use PHPUnit\Framework\TestSuite;
 use PHPUnit\Framework\Warning;
+use PHPUnit\Runner\AfterTestErrorHook;
+use PHPUnit\Runner\AfterTestHook;
+use PHPUnit\Runner\BeforeTestHook;
 
-final class BeforeListHook implements \PHPUnit\Runner\AfterTestErrorHook, \PHPUnit\Runner\BeforeTestHook, \PHPUnit\Runner\AfterTestHook
+final class BeforeListHook implements AfterTestErrorHook, BeforeTestHook, AfterTestHook
 {
     public function executeAfterTestError(string $test, string $t, float $time): void
     {

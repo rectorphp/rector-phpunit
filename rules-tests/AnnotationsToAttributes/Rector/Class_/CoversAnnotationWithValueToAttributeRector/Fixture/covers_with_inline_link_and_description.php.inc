@@ -19,13 +19,15 @@ class CoversWithInlineLinkAndDescription extends TestCase
 
 namespace Rector\PHPUnit\Tests\AnnotationsToAttributes\Rector\Class_\CoversAnnotationWithValueToAttributeRector\Fixture;
 
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Tests\BarController;
 
 /**
  * @copyright Example {@link https://example.com}. Additional description.
  * @todo Do this.{@link https://example.com}.
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(\Tests\BarController::class)]
+#[CoversClass(BarController::class)]
 class CoversWithInlineLinkAndDescription extends TestCase
 {
 }

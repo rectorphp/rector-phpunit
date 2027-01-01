@@ -15,9 +15,10 @@ final class SomeClass extends TypeTestCase
 
 namespace Rector\PHPUnit\Tests\PHPUnit120\Rector\Class_\AllowMockObjectsWhereParentClassRector\Fixture;
 
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use Symfony\Component\Form\Test\TypeTestCase;
 
-#[\PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations]
+#[AllowMockObjectsWithoutExpectations]
 final class SomeClass extends TypeTestCase
 {
     private \PHPUnit\Framework\MockObject\MockObject $someMock;

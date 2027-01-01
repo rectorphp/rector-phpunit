@@ -25,17 +25,19 @@ class BackupStaticPropertiesTest extends TestCase
 -----
 <?php
 
+use PHPUnit\Framework\Attributes\BackupStaticProperties;
+use PHPUnit\Framework\Attributes\ExcludeGlobalVariableFromBackup;
 use PHPUnit\Framework\TestCase;
 
 class BackupStaticPropertiesTest extends TestCase
 {
-    #[\PHPUnit\Framework\Attributes\BackupStaticProperties(true)]
+    #[BackupStaticProperties(true)]
     public function testSomething()
     {
         $this->assertTrue(true);
     }
 
-    #[\PHPUnit\Framework\Attributes\ExcludeGlobalVariableFromBackup('someGlobalVariable')]
+    #[ExcludeGlobalVariableFromBackup('someGlobalVariable')]
     public function testSomethingElse()
     {
         $this->assertTrue(true);

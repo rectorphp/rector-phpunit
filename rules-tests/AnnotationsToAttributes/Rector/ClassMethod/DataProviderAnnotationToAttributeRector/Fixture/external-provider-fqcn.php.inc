@@ -27,11 +27,12 @@ final class ExternalProvider
 
 namespace Rector\PHPUnit\Tests\AnnotationsToAttributes\Rector\ClassMethod\DataProviderAnnotationToAttributeRector\Fixture;
 
+use PHPUnit\Framework\Attributes\DataProviderExternal;
 use PHPUnit\Framework\TestCase;
 
 final class FooTest extends TestCase
 {
-    #[\PHPUnit\Framework\Attributes\DataProviderExternal(\Tests\Foo\ExternalProvider::class, 'barProvider')]
+    #[DataProviderExternal(\Tests\Foo\ExternalProvider::class, 'barProvider')]
     public function testBar()
     {
         self::assertTrue(true);

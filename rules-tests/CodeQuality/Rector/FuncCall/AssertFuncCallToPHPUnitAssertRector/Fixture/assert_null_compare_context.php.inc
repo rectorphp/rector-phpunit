@@ -19,12 +19,13 @@ final class AssertNullCompareContext implements Context
 namespace Rector\PHPUnit\Tests\CodeQuality\Rector\FuncCall\AssertFuncCallToPHPUnitAssertRector\Fixture;
 
 use Behat\Behat\Context\Context;
+use PHPUnit\Framework\Assert;
 
 final class AssertNullCompareContext implements Context
 {
     public function some($response)
     {
-        \PHPUnit\Framework\Assert::assertNotNull($response);
+        Assert::assertNotNull($response);
     }
 }
 

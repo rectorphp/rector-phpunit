@@ -26,6 +26,7 @@ final class VariableWithAssignedString extends TestCase
 namespace Rector\PHPUnit\Tests\PHPUnit120\Rector\New_\IsTypeStringToNativeTypeEnumRector\Fixture;
 
 use PHPUnit\Framework\Constraint\IsType;
+use PHPUnit\Framework\NativeType;
 use PHPUnit\Framework\TestCase;
 
 final class VariableWithAssignedString extends TestCase
@@ -37,7 +38,7 @@ final class VariableWithAssignedString extends TestCase
                 $type = 'string';
             }
 
-            static::assertThat($result[$key], new IsType(\PHPUnit\Framework\NativeType::from($type)), 'Unexpected type');
+            static::assertThat($result[$key], new IsType(NativeType::from($type)), 'Unexpected type');
         }
     }
 }

@@ -17,9 +17,10 @@ final class SomeTest extends TestCase
 
 namespace Rector\PHPUnit\Tests\AnnotationsToAttributes\Rector\Class_\TicketAnnotationToAttributeRector\Fixture;
 
+use PHPUnit\Framework\Attributes\Ticket;
 use PHPUnit\Framework\TestCase;
 
-#[\PHPUnit\Framework\Attributes\Ticket('123')]
+#[Ticket('123')]
 final class SomeTest extends TestCase
 {
 }

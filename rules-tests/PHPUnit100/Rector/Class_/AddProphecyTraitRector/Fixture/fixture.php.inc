@@ -19,10 +19,11 @@ final class ExampleTest extends TestCase
 namespace Rector\PHPUnit\Tests\PHPUnit100\Rector\Class_\AddProphecyTraitRector\Fixture;
 
 use PHPUnit\Framework\TestCase;
+use Prophecy\PhpUnit\ProphecyTrait;
 
 final class ExampleTest extends TestCase
 {
-    use \Prophecy\PhpUnit\ProphecyTrait;
+    use ProphecyTrait;
     public function testOne(): void
     {
         $prophecy = $this->prophesize(\AnInterface::class);

@@ -41,7 +41,7 @@ final class ReuseVariableOnMultipleUses extends TestCase
 
     public function testAnother()
     {
-        $formatterStub = $this->createStub(\Rector\PHPUnit\Tests\CodeQuality\Rector\Class_\InlineStubPropertyToCreateStubMethodCallRector\Source\NotRelevantClass::class);
+        $formatterStub = $this->createStub(NotRelevantClass::class);
         $handler = new NotRelevantClass($formatterStub);
 
         $this->assertSame(spl_object_id($formatterStub), spl_object_id($handler));

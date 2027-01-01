@@ -45,13 +45,13 @@ final class HandleArrayItem extends TestCase
 
     public function testAnother()
     {
-        $anotherObject = new NotRelevantClass($this->createStub(\Rector\PHPUnit\Tests\CodeQuality\Rector\Class_\InlineStubPropertyToCreateStubMethodCallRector\Source\NotRelevantClass::class));
+        $anotherObject = new NotRelevantClass($this->createStub(NotRelevantClass::class));
     }
 
     public function testArrayItems()
     {
         $anotherObject = $this->getMockBuilder(NotRelevantClass::class)
-            ->setConstructorArgs([$this->createStub(\Rector\PHPUnit\Tests\CodeQuality\Rector\Class_\InlineStubPropertyToCreateStubMethodCallRector\Source\NotRelevantClass::class)]);
+            ->setConstructorArgs([$this->createStub(NotRelevantClass::class)]);
     }
 }
 

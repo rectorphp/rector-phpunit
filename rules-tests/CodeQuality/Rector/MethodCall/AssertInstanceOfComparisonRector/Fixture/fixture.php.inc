@@ -31,7 +31,7 @@ final class MyOfComparisonTest extends \PHPUnit\Framework\TestCase
     {
         $expectedInstance = Foo::class;
         $expectedNamespacedInstance = \Namespaced\Foo::class;
-        $this->assertInstanceOf(\Rector\PHPUnit\Tests\CodeQuality\Rector\MethodCall\AssertInstanceOfComparisonRector\Fixture\Foo::class, $something);
+        $this->assertInstanceOf(Foo::class, $something);
         $this->assertInstanceOf($expectedInstance, $something);
         $this->assertInstanceOf($expectedNamespacedInstance, $something);
         $this->assertNotInstanceOf(\Namespaced\Foo::class, $something);

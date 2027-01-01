@@ -38,17 +38,18 @@ namespace Rector\PHPUnit\Tests\CodeQuality\Rector\ClassMethod\AddInstanceofAsser
 
 use PHPUnit\Framework\TestCase;
 use Rector\PHPUnit\Tests\CodeQuality\Rector\ClassMethod\AddInstanceofAssertForNullableInstanceRector\Source\SomeClassUsedInTests;
+use Rector\PHPUnit\Tests\CodeQuality\Rector\ClassMethod\AddInstanceofAssertForNullableInstanceRector\Source\SomeNestedObject;
 
 final class MultipleNullableInSingleStatement extends TestCase
 {
     public function test(): void
     {
         $someObject = $this->getSomeObject();
-        $this->assertInstanceOf(\Rector\PHPUnit\Tests\CodeQuality\Rector\ClassMethod\AddInstanceofAssertForNullableInstanceRector\Source\SomeClassUsedInTests::class, $someObject);
+        $this->assertInstanceOf(SomeClassUsedInTests::class, $someObject);
         $first = $someObject->getSomeNestedObject();
         $second = $someObject->getSomeNestedObject();
-        $this->assertInstanceOf(\Rector\PHPUnit\Tests\CodeQuality\Rector\ClassMethod\AddInstanceofAssertForNullableInstanceRector\Source\SomeNestedObject::class, $first);
-        $this->assertInstanceOf(\Rector\PHPUnit\Tests\CodeQuality\Rector\ClassMethod\AddInstanceofAssertForNullableInstanceRector\Source\SomeNestedObject::class, $second);
+        $this->assertInstanceOf(SomeNestedObject::class, $first);
+        $this->assertInstanceOf(SomeNestedObject::class, $second);
 
         $this->assertSame(1, $first->getNumber() + $second->getNumber());
     }

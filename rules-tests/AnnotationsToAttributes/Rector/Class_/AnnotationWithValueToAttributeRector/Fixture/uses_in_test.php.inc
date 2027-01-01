@@ -20,9 +20,10 @@ final class UsesInTest extends TestCase
 
 namespace Rector\PHPUnit\Tests\AnnotationsToAttributes\Rector\Class_\AnnotationWithValueToAttributeRector\Fixture;
 
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-#[\PHPUnit\Framework\Attributes\UsesClass(Foo::Bar)]
+#[UsesClass(Foo::Bar)]
 final class UsesInTest extends TestCase
 {
     public function run()

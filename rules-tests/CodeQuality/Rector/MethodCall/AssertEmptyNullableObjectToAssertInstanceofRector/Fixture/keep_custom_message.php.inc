@@ -30,7 +30,7 @@ final class KeepCustomMessage extends TestCase
     {
         $someObject = mt_rand(0, 1) ? new SomeTypeObject() : null;
 
-        $this->assertInstanceOf(\CodeQuality\Rector\MethodCall\AssertEmptyNullableObjectToAssertInstanceofRector\Source\SomeTypeObject::class, $someObject, 'some message');
+        $this->assertInstanceOf(SomeTypeObject::class, $someObject, 'some message');
     }
 }
 

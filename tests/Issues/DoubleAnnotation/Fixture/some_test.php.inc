@@ -26,13 +26,15 @@ final class SomeTest extends TestCase
 
 namespace Rector\PHPUnit\Tests\Issues\DoubleAnnotation\Fixture;
 
+use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Rector\PHPUnit\Tests\CodeQuality\Rector\MethodCall\UseSpecificWillMethodRector\Fixture\SomeClass;
 
-#[\PHPUnit\Framework\Attributes\CoversMethod(\SomeClass::class, 'method')]
+#[CoversMethod(\SomeClass::class, 'method')]
 final class SomeTest extends TestCase
 {
-    #[\PHPUnit\Framework\Attributes\DataProvider('generatorInput')]
+    #[DataProvider('generatorInput')]
     public function testSomething(mixed $expected)
     {
         $this->assertSame($expected, 'actual');

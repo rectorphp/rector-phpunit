@@ -20,6 +20,7 @@ final class AssertInsideStaticClosure extends TestCase
 
 namespace Rector\PHPUnit\Tests\CodeQuality\Rector\FuncCall\AssertFuncCallToPHPUnitAssertRector\Fixture;
 
+use PHPUnit\Framework\Assert;
 use PHPUnit\Framework\TestCase;
 
 final class AssertInsideStaticClosure extends TestCase
@@ -27,7 +28,7 @@ final class AssertInsideStaticClosure extends TestCase
     public function some($response)
     {
         static function () use ($response) {
-            \PHPUnit\Framework\Assert::assertTrue((bool) $response);
+            Assert::assertTrue((bool) $response);
         };
     }
 }

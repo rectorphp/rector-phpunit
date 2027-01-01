@@ -45,12 +45,12 @@ final class AssertOncePerAssign extends TestCase
     public function test(): void
     {
         $someObject = $this->getSomeObject();
-        $this->assertInstanceOf(\Rector\PHPUnit\Tests\CodeQuality\Rector\ClassMethod\AddInstanceofAssertForNullableInstanceRector\Source\SomeClassUsedInTests::class, $someObject);
+        $this->assertInstanceOf(SomeClassUsedInTests::class, $someObject);
         $this->assertSame(1000, $someObject->getSomeMethod());
         $this->assertSame(1000, $someObject->getSomeMethod());
 
         $someObject = $this->getSomeObject();
-        $this->assertInstanceOf(\Rector\PHPUnit\Tests\CodeQuality\Rector\ClassMethod\AddInstanceofAssertForNullableInstanceRector\Source\SomeClassUsedInTests::class, $someObject);
+        $this->assertInstanceOf(SomeClassUsedInTests::class, $someObject);
         $this->assertSame(1000, $someObject->getSomeMethod());
     }
 

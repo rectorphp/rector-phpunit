@@ -29,7 +29,7 @@ final class HandleStaticCall extends TestCase
     public function testThat()
     {
         AnyClass::staticRun(
-            new \Symfony\Component\HttpFoundation\Request(),
+            new Request(),
         );
     }
 }

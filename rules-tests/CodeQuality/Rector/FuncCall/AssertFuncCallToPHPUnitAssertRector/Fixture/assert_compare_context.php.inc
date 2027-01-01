@@ -20,13 +20,14 @@ final class AssertCompareContext implements Context
 namespace Rector\PHPUnit\Tests\CodeQuality\Rector\FuncCall\AssertFuncCallToPHPUnitAssertRector\Fixture;
 
 use Behat\Behat\Context\Context;
+use PHPUnit\Framework\Assert;
 
 final class AssertCompareContext implements Context
 {
     public function some($response)
     {
-        \PHPUnit\Framework\Assert::assertEquals(2.5, $response);
-        \PHPUnit\Framework\Assert::assertSame('yes', $response);
+        Assert::assertEquals(2.5, $response);
+        Assert::assertSame('yes', $response);
     }
 }
 

@@ -23,6 +23,7 @@ final class KernelTestCaseParentSetUp extends WebTestCase
 
 namespace Rector\PHPUnit\Tests\PHPUnit60\Rector\ClassMethod\AddDoesNotPerformAssertionToNonAssertingTestRector\Fixture;
 
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 final class KernelTestCaseParentSetUp extends WebTestCase
@@ -32,7 +33,7 @@ final class KernelTestCaseParentSetUp extends WebTestCase
         parent::setUp();
     }
 
-    #[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
+    #[DoesNotPerformAssertions]
     public function testSomething()
     {
         $value = 1;

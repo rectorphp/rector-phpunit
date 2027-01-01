@@ -44,7 +44,7 @@ final class RemoveLaterDuplicatedAssert extends TestCase
     public function test(): void
     {
         $someObject = $this->getSomeObject();
-        $this->assertInstanceOf(\Rector\PHPUnit\Tests\CodeQuality\Rector\ClassMethod\AddInstanceofAssertForNullableInstanceRector\Source\SomeClassUsedInTests::class, $someObject);
+        $this->assertInstanceOf(SomeClassUsedInTests::class, $someObject);
         $value = $someObject->getSomeMethod();
         $this->assertSame(123, $someObject->getSomeMethod());
     }

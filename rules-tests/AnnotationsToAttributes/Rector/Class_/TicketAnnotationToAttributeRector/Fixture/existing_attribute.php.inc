@@ -45,7 +45,7 @@ final class ExistingAttribute extends TestCase
     }
 
     #[Ticket('123')]
-    #[\PHPUnit\Framework\Attributes\Ticket('456')]
+    #[Ticket('456')]
     public function test()
     {
     }

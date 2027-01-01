@@ -36,6 +36,7 @@ final class TraitParentNonAssertingTest extends TraitParentNonAssertingBase
 
 namespace Rector\PHPUnit\Tests\PHPUnit60\Rector\ClassMethod\AddDoesNotPerformAssertionToNonAssertingTestRector\Fixture;
 
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 
 abstract class TraitParentNonAssertingBase extends TestCase
@@ -58,7 +59,7 @@ final class TraitParentNonAssertingTest extends TraitParentNonAssertingBase
 {
     use TraitParentNonAssertingTrait;
 
-    #[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
+    #[DoesNotPerformAssertions]
     public function testSomething()
     {
         $value = 1;
