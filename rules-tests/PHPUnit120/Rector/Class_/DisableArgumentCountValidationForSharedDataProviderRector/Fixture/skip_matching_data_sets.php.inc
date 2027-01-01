@@ -5,22 +5,17 @@ namespace Rector\PHPUnit\Tests\PHPUnit120\Rector\Class_\DisableArgumentCountVali
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-final class SkipOptionalParam extends TestCase
+final class SkipMatchingDataSets extends TestCase
 {
     #[DataProvider('provideData')]
-    public function testContent(string $content): void
+    public function test(string $content, int $size = 5): void
     {
     }
 
-    #[DataProvider('provideData')]
-    public function testSize(string $content, int $size = 5): void
-    {
-    }
-
-    public static function provideData(): array
+    public static function provideData(): iterable
     {
         return [
-            ['first', 5],
+            ['first'],
             ['second', 6],
         ];
     }

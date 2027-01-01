@@ -30,6 +30,7 @@ use Rector\DeadCode\SideEffect\PureFunctionDetector;
 use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PHPUnit\NodeAnalyzer\TestsNodeAnalyzer;
 use Rector\PHPUnit\NodeFinder\DataProviderClassMethodFinder;
+use Rector\PHPUnit\NodeFinder\DataSetArrayFinder;
 use Rector\Rector\AbstractRector;
 use Rector\RuleDoc\CodeSample\CodeSample;
 use Rector\RuleDoc\RuleDefinition;
@@ -75,6 +76,7 @@ final class RemoveExtraDataProviderItemsRector extends AbstractRector
     public function __construct(
         private readonly TestsNodeAnalyzer $testsNodeAnalyzer,
         private readonly DataProviderClassMethodFinder $dataProviderClassMethodFinder,
+        private readonly DataSetArrayFinder $dataSetArrayFinder,
         private readonly BetterNodeFinder $betterNodeFinder,
         private readonly PureFunctionDetector $pureFunctionDetector,
     ) {
@@ -231,37 +233,9 @@ CODE_SAMPLE
         }
 
         return array_filter(
-            $this->findDataSetArrays($classMethod),
+            $this->dataSetArrayFinder->find($classMethod),
             fn (Array_ $array): bool => $this->hasOnlyExtraItemsToRemove($array, $acceptedCount)
         );
-    }
-
-    /**
-     * @return Array_[]
-     */
-    private function findDataSetArrays(ClassMethod $classMethod): array
-    {
-        $dataSetArrays = [];
-
-        foreach ($this->betterNodeFinder->findInstancesOfScoped([$classMethod], Yield_::class) as $yield) {
-            if ($yield->value instanceof Array_) {
-                $dataSetArrays[] = $yield->value;
-            }
-        }
-
-        foreach ($this->betterNodeFinder->findReturnsScoped($classMethod) as $return) {
-            if (! $return->expr instanceof Array_) {
-                continue;
-            }
-
-            foreach ($return->expr->items as $arrayItem) {
-                if ($arrayItem->value instanceof Array_ && ! $arrayItem->unpack) {
-                    $dataSetArrays[] = $arrayItem->value;
-                }
-            }
-        }
-
-        return $dataSetArrays;
     }
 
     private function hasOnlyExtraItemsToRemove(Array_ $array, int $acceptedCount): bool
