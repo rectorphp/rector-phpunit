@@ -38,7 +38,7 @@ final class CallThenPass extends TestCase
     public function test(): void
     {
         $entity = $this->findEntity();
-        $this->assertInstanceOf(\Rector\PHPUnit\Tests\Issues\DoubleInstanceofAssert\Source\SomeEntity::class, $entity);
+        $this->assertInstanceOf(SomeEntity::class, $entity);
         $this->assertSame('title', $entity->get('title'));
         $this->patchEntity($entity);
     }

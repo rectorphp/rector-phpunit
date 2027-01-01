@@ -32,6 +32,7 @@ final class ExistingAttribute extends TestCase
 namespace Rector\PHPUnit\Tests\AnnotationsToAttributes\Rector\Class_\RequiresAnnotationWithValueToAttributeRector\Fixture;
 
 use PHPUnit\Framework\Attributes\RequiresPhp;
+use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 
 final class ExistingAttribute extends TestCase
@@ -45,7 +46,7 @@ final class ExistingAttribute extends TestCase
     }
 
     #[RequiresPhp('> 8.4')]
-    #[\PHPUnit\Framework\Attributes\RequiresPhpExtension('mbstring')]
+    #[RequiresPhpExtension('mbstring')]
     public function test()
     {
     }

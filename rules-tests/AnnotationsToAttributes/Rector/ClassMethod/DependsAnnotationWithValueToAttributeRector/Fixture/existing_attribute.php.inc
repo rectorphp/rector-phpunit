@@ -45,7 +45,7 @@ final class ExistingAttribute extends TestCase
     }
 
     #[Depends('testOne')]
-    #[\PHPUnit\Framework\Attributes\Depends('testTwo')]
+    #[Depends('testTwo')]
     public function test()
     {
     }

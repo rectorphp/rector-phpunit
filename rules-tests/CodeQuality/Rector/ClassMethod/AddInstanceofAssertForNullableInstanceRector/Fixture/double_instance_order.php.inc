@@ -37,15 +37,16 @@ namespace Rector\PHPUnit\Tests\CodeQuality\Rector\ClassMethod\AddInstanceofAsser
 
 use PHPUnit\Framework\TestCase;
 use Rector\PHPUnit\Tests\CodeQuality\Rector\ClassMethod\AddInstanceofAssertForNullableInstanceRector\Source\SomeClassUsedInTests;
+use Rector\PHPUnit\Tests\CodeQuality\Rector\ClassMethod\AddInstanceofAssertForNullableInstanceRector\Source\SomeNestedObject;
 
 final class DoubleInstanceOrder extends TestCase
 {
     public function test(): void
     {
         $someObject = $this->getSomeObject();
-        $this->assertInstanceOf(\Rector\PHPUnit\Tests\CodeQuality\Rector\ClassMethod\AddInstanceofAssertForNullableInstanceRector\Source\SomeClassUsedInTests::class, $someObject);
+        $this->assertInstanceOf(SomeClassUsedInTests::class, $someObject);
         $someNestedObject = $someObject->getSomeNestedObject();
-        $this->assertInstanceOf(\Rector\PHPUnit\Tests\CodeQuality\Rector\ClassMethod\AddInstanceofAssertForNullableInstanceRector\Source\SomeNestedObject::class, $someNestedObject);
+        $this->assertInstanceOf(SomeNestedObject::class, $someNestedObject);
 
         $this->assertSame(123, $someNestedObject->getNumber());
     }

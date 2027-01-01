@@ -30,6 +30,7 @@ final class ExistingAttribute extends TestCase
 namespace Rector\PHPUnit\Tests\AnnotationsToAttributes\Rector\Class_\AnnotationWithValueToAttributeRector\Fixture;
 
 use PHPUnit\Framework\Attributes\BackupGlobals;
+use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
@@ -37,7 +38,7 @@ use PHPUnit\Framework\TestCase;
 final class ExistingAttribute extends TestCase
 {
     #[\PHPUnit\Framework\Attributes\BackupGlobals(false)]
-    #[\PHPUnit\Framework\Attributes\TestDox('Some description')]
+    #[TestDox('Some description')]
     public function test()
     {
     }

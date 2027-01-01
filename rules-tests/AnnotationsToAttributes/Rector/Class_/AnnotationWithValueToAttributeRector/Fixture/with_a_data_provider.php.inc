@@ -21,11 +21,12 @@ final class WithADataProvider extends TestCase
 
 namespace Rector\PHPUnit\Tests\AnnotationsToAttributes\Rector\Class_\AnnotationWithValueToAttributeRector\Fixture;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class WithADataProvider extends TestCase
 {
-    #[\PHPUnit\Framework\Attributes\DataProvider('provideData()')]
+    #[DataProvider('provideData()')]
     public function test()
     {
 

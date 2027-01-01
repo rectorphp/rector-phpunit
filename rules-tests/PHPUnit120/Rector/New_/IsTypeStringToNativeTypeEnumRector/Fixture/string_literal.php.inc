@@ -36,29 +36,30 @@ final class StringLiteral extends TestCase
 namespace Rector\PHPUnit\Tests\PHPUnit120\Rector\New_\IsTypeStringToNativeTypeEnumRector\Fixture;
 
 use PHPUnit\Framework\Constraint\IsType;
+use PHPUnit\Framework\NativeType;
 use PHPUnit\Framework\TestCase;
 
 final class StringLiteral extends TestCase
 {
     public function test($value): void
     {
-        $this->assertThat($value, new IsType(\PHPUnit\Framework\NativeType::Array));
-        $this->assertThat($value, new IsType(\PHPUnit\Framework\NativeType::Bool));
-        $this->assertThat($value, new IsType(\PHPUnit\Framework\NativeType::Bool));
-        $this->assertThat($value, new IsType(\PHPUnit\Framework\NativeType::Callable));
-        $this->assertThat($value, new IsType(\PHPUnit\Framework\NativeType::Float));
-        $this->assertThat($value, new IsType(\PHPUnit\Framework\NativeType::Float));
-        $this->assertThat($value, new IsType(\PHPUnit\Framework\NativeType::Int));
-        $this->assertThat($value, new IsType(\PHPUnit\Framework\NativeType::Int));
-        $this->assertThat($value, new IsType(\PHPUnit\Framework\NativeType::Iterable));
-        $this->assertThat($value, new IsType(\PHPUnit\Framework\NativeType::Null));
-        $this->assertThat($value, new IsType(\PHPUnit\Framework\NativeType::Numeric));
-        $this->assertThat($value, new IsType(\PHPUnit\Framework\NativeType::Object));
-        $this->assertThat($value, new IsType(\PHPUnit\Framework\NativeType::Float));
-        $this->assertThat($value, new IsType(\PHPUnit\Framework\NativeType::Resource));
-        $this->assertThat($value, new IsType(\PHPUnit\Framework\NativeType::ClosedResource));
-        $this->assertThat($value, new IsType(\PHPUnit\Framework\NativeType::Scalar));
-        $this->assertThat($value, new IsType(\PHPUnit\Framework\NativeType::String));
+        $this->assertThat($value, new IsType(NativeType::Array));
+        $this->assertThat($value, new IsType(NativeType::Bool));
+        $this->assertThat($value, new IsType(NativeType::Bool));
+        $this->assertThat($value, new IsType(NativeType::Callable));
+        $this->assertThat($value, new IsType(NativeType::Float));
+        $this->assertThat($value, new IsType(NativeType::Float));
+        $this->assertThat($value, new IsType(NativeType::Int));
+        $this->assertThat($value, new IsType(NativeType::Int));
+        $this->assertThat($value, new IsType(NativeType::Iterable));
+        $this->assertThat($value, new IsType(NativeType::Null));
+        $this->assertThat($value, new IsType(NativeType::Numeric));
+        $this->assertThat($value, new IsType(NativeType::Object));
+        $this->assertThat($value, new IsType(NativeType::Float));
+        $this->assertThat($value, new IsType(NativeType::Resource));
+        $this->assertThat($value, new IsType(NativeType::ClosedResource));
+        $this->assertThat($value, new IsType(NativeType::Scalar));
+        $this->assertThat($value, new IsType(NativeType::String));
     }
 }
 

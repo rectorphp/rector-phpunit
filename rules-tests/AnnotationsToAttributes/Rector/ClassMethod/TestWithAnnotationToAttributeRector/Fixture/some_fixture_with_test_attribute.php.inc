@@ -22,13 +22,14 @@ final class SomeFixtureWithTestAttribute extends TestCase
 
 namespace Rector\PHPUnit\Tests\AnnotationsToAttributes\Rector\ClassMethod\TestWithAnnotationToAttributeRector\Fixture;
 
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 final class SomeFixtureWithTestAttribute extends TestCase
 {
     #[\PHPUnit\Framework\Attributes\Test]
-    #[\PHPUnit\Framework\Attributes\TestWith(['foo'])]
-    #[\PHPUnit\Framework\Attributes\TestWith(['bar'])]
+    #[TestWith(['foo'])]
+    #[TestWith(['bar'])]
     public function shouldDoSomething(): void
     {
     }

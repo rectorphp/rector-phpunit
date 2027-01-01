@@ -49,6 +49,7 @@ final class SharedHelperShallowFirst extends TestCase
 
 namespace Rector\PHPUnit\Tests\PHPUnit60\Rector\ClassMethod\AddDoesNotPerformAssertionToNonAssertingTestRector\Fixture;
 
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 
 final class SharedHelperShallowFirst extends TestCase
@@ -59,7 +60,7 @@ final class SharedHelperShallowFirst extends TestCase
     }
 
     // the assert is past the nesting limit, so this one is reported in both orders
-    #[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
+    #[DoesNotPerformAssertions]
     public function testDeepCall(): void
     {
         $this->firstStep();

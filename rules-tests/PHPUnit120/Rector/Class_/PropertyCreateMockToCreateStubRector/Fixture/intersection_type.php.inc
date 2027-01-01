@@ -30,11 +30,12 @@ final class IntersectionTypeTest extends TestCase
 
 namespace Rector\PHPUnit\Tests\PHPUnit120\Rector\Class_\PropertyCreateMockToCreateStubRector\Fixture;
 
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 final class IntersectionTypeTest extends TestCase
 {
-    private \PHPUnit\Framework\MockObject\Stub&\stdClass $someMock;
+    private Stub&\stdClass $someMock;
 
     protected function setUp(): void
     {

@@ -27,9 +27,10 @@ final class CoversFunctionMethod extends TestCase
 
 namespace Rector\PHPUnit\Tests\AnnotationsToAttributes\Rector\Class_\CoversAnnotationWithValueToAttributeRector\Fixture;
 
+use PHPUnit\Framework\Attributes\CoversFunction;
 use PHPUnit\Framework\TestCase;
 
-#[\PHPUnit\Framework\Attributes\CoversFunction('someFunction')]
+#[CoversFunction('someFunction')]
 final class CoversFunctionMethod extends TestCase
 {
     public function testOne(): void

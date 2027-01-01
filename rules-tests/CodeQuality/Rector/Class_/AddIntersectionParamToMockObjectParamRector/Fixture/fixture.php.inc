@@ -38,7 +38,7 @@ final class SomeTest extends TestCase
     }
 
     /**
-     * @param \stdClass&\PHPUnit\Framework\MockObject\MockObject $someService
+     * @param \stdClass&MockObject $someService
      */
     private function prepareServiceMock(MockObject $someService): void
     {

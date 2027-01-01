@@ -45,7 +45,7 @@ final class ExistingAttribute extends TestCase
     }
 
     #[TestWith([1])]
-    #[\PHPUnit\Framework\Attributes\TestWith([2])]
+    #[TestWith([2])]
     public function test()
     {
     }

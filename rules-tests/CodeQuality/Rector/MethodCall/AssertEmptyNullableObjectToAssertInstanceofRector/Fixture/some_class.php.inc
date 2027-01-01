@@ -38,7 +38,7 @@ final class SomeClass extends TestCase
             $someObject = new SomeTypeObject();
         }
 
-        $this->assertInstanceOf(\CodeQuality\Rector\MethodCall\AssertEmptyNullableObjectToAssertInstanceofRector\Source\SomeTypeObject::class, $someObject);
+        $this->assertInstanceOf(SomeTypeObject::class, $someObject);
     }
 }
 

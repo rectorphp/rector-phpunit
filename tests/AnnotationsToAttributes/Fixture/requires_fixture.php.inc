@@ -35,28 +35,37 @@ class BarController extends TestCase
 -----
 <?php
 
+use PHPUnit\Framework\Attributes\RequiresFunction;
+use PHPUnit\Framework\Attributes\RequiresMethod;
+use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
+use PHPUnit\Framework\Attributes\RequiresOperatingSystemFamily;
+use PHPUnit\Framework\Attributes\RequiresPhp;
+use PHPUnit\Framework\Attributes\RequiresPhpExtension;
+use PHPUnit\Framework\Attributes\RequiresPhpunit;
+use PHPUnit\Framework\Attributes\RequiresSetting;
 use PHPUnit\Framework\TestCase;
+use some\className;
 
-#[\PHPUnit\Framework\Attributes\RequiresPhp('> 8.4')]
-#[\PHPUnit\Framework\Attributes\RequiresPhpunit('>= 10')]
-#[\PHPUnit\Framework\Attributes\RequiresOperatingSystem('Windows')]
-#[\PHPUnit\Framework\Attributes\RequiresOperatingSystemFamily('Darwin')]
-#[\PHPUnit\Framework\Attributes\RequiresFunction('someFunction')]
-#[\PHPUnit\Framework\Attributes\RequiresMethod(\some\className::class, 'someMethod')]
-#[\PHPUnit\Framework\Attributes\RequiresPhpExtension('mysqli')]
-#[\PHPUnit\Framework\Attributes\RequiresPhpExtension('mysqli', '>= 8.3.0')]
-#[\PHPUnit\Framework\Attributes\RequiresSetting('date.timezone', 'Europe/Berlin')]
+#[RequiresPhp('> 8.4')]
+#[RequiresPhpunit('>= 10')]
+#[RequiresOperatingSystem('Windows')]
+#[RequiresOperatingSystemFamily('Darwin')]
+#[RequiresFunction('someFunction')]
+#[RequiresMethod(className::class, 'someMethod')]
+#[RequiresPhpExtension('mysqli')]
+#[RequiresPhpExtension('mysqli', '>= 8.3.0')]
+#[RequiresSetting('date.timezone', 'Europe/Berlin')]
 class BarController extends TestCase
 {
-    #[\PHPUnit\Framework\Attributes\RequiresPhp('> 8.4')]
-    #[\PHPUnit\Framework\Attributes\RequiresPhpunit('>= 10')]
-    #[\PHPUnit\Framework\Attributes\RequiresOperatingSystem('Windows')]
-    #[\PHPUnit\Framework\Attributes\RequiresOperatingSystemFamily('Darwin')]
-    #[\PHPUnit\Framework\Attributes\RequiresFunction('someFunction')]
-    #[\PHPUnit\Framework\Attributes\RequiresMethod(\some\className::class, 'someMethod')]
-    #[\PHPUnit\Framework\Attributes\RequiresPhpExtension('mysqli')]
-    #[\PHPUnit\Framework\Attributes\RequiresPhpExtension('mysqli', '>= 8.3.0')]
-    #[\PHPUnit\Framework\Attributes\RequiresSetting('date.timezone', 'Europe/Berlin')]
+    #[RequiresPhp('> 8.4')]
+    #[RequiresPhpunit('>= 10')]
+    #[RequiresOperatingSystem('Windows')]
+    #[RequiresOperatingSystemFamily('Darwin')]
+    #[RequiresFunction('someFunction')]
+    #[RequiresMethod(className::class, 'someMethod')]
+    #[RequiresPhpExtension('mysqli')]
+    #[RequiresPhpExtension('mysqli', '>= 8.3.0')]
+    #[RequiresSetting('date.timezone', 'Europe/Berlin')]
     public function testWithRequires()
     {
     }

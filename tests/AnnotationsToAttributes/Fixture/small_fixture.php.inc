@@ -19,12 +19,14 @@ class BarController extends TestCase
 -----
 <?php
 
+use PHPUnit\Framework\Attributes\Small;
+use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-#[\PHPUnit\Framework\Attributes\Small]
+#[Small]
 class BarController extends TestCase
 {
-    #[\PHPUnit\Framework\Attributes\Test]
+    #[Test]
     public function shouldDoStuff()
     {
     }

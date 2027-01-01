@@ -20,11 +20,13 @@ final class RequiresMethodWithoutLeadingBackslash extends TestCase
 
 namespace Rector\PHPUnit\Tests\AnnotationsToAttributes\Rector\Class_\RequiresAnnotationWithValueToAttributeRector\Fixture;
 
+use App\Service;
+use PHPUnit\Framework\Attributes\RequiresMethod;
 use PHPUnit\Framework\TestCase;
 
 final class RequiresMethodWithoutLeadingBackslash extends TestCase
 {
-    #[\PHPUnit\Framework\Attributes\RequiresMethod(\App\Service::class, 'run')]
+    #[RequiresMethod(Service::class, 'run')]
     public function testWithRequires()
     {
     }

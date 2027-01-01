@@ -36,9 +36,9 @@ final class StaticCall extends TestCase
         $anotherObject = mt_rand(0, 1) ? new SomeTypeObject() : null;
         $lastObject = mt_rand(0, 1) ? new SomeTypeObject() : null;
 
-        self::assertInstanceOf(\Rector\PHPUnit\Tests\CodeQuality\Rector\MethodCall\AssertEmptyNullableObjectToAssertInstanceofRector\Source\SomeTypeObject::class, $someObject);
-        static::assertInstanceOf(\Rector\PHPUnit\Tests\CodeQuality\Rector\MethodCall\AssertEmptyNullableObjectToAssertInstanceofRector\Source\SomeTypeObject::class, $anotherObject, 'Some message');
-        TestCase::assertInstanceOf(\Rector\PHPUnit\Tests\CodeQuality\Rector\MethodCall\AssertEmptyNullableObjectToAssertInstanceofRector\Source\SomeTypeObject::class, $lastObject);
+        self::assertInstanceOf(SomeTypeObject::class, $someObject);
+        static::assertInstanceOf(SomeTypeObject::class, $anotherObject, 'Some message');
+        TestCase::assertInstanceOf(SomeTypeObject::class, $lastObject);
     }
 }
 

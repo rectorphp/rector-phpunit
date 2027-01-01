@@ -16,11 +16,12 @@ class DataProviderAttributeRemoveBrackets extends TestCase
 -----
 <?php
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class DataProviderAttributeRemoveBrackets extends TestCase
 {
-    #[\PHPUnit\Framework\Attributes\DataProvider('thisMethod')]
+    #[DataProvider('thisMethod')]
     public function shouldDoStuff()
     {
     }

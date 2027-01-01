@@ -18,10 +18,11 @@ final class BarController extends TestCase
 
 namespace Rector\PHPUnit\Tests\AnnotationsToAttributes\Rector\Class_\RequiresAnnotationWithValueToAttributeRector\Fixture;
 
+use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 
-#[\PHPUnit\Framework\Attributes\RequiresPhpExtension('mysqli')]
-#[\PHPUnit\Framework\Attributes\RequiresPhpExtension('mysqli', '>= 8.3.0')]
+#[RequiresPhpExtension('mysqli')]
+#[RequiresPhpExtension('mysqli', '>= 8.3.0')]
 final class BarController extends TestCase
 {
 }

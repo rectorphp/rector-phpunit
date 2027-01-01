@@ -29,7 +29,7 @@ final class HandleArrayItem extends TestCase
     public function testThat()
     {
         $args = [
-            new \Symfony\Component\HttpFoundation\Request(),
+            new Request(),
         ];
     }
 }

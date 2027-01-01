@@ -20,10 +20,11 @@ final class SomeTest extends TestCase
 
 namespace Rector\PHPUnit\Tests\AnnotationsToAttributes\Rector\Class_\AnnotationWithValueToAttributeRector\Fixture;
 
+use PHPUnit\Framework\Attributes\BackupGlobals;
 use PHPUnit\Framework\TestCase;
 
-#[\PHPUnit\Framework\Attributes\BackupGlobals(true)]
-#[\PHPUnit\Framework\Attributes\BackupGlobals(false)]
+#[BackupGlobals(true)]
+#[BackupGlobals(false)]
 final class SomeTest extends TestCase
 {
 }

@@ -30,11 +30,12 @@ final class SomeTest extends TestCase
 
 namespace Rector\PHPUnit\Tests\PHPUnit120\Rector\Class_\PropertyCreateMockToCreateStubRector\Fixture;
 
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 final class SomeTest extends TestCase
 {
-    private \PHPUnit\Framework\MockObject\Stub $someMock;
+    private Stub $someMock;
 
     protected function setUp(): void
     {

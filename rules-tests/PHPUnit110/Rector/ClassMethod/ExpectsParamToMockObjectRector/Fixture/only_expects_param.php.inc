@@ -22,12 +22,13 @@ final class OnlyExpectsParam extends TestCase
 
 namespace Rector\PHPUnit\Tests\PHPUnit110\Rector\ClassMethod\ExpectsParamToMockObjectRector\Fixture;
 
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Rector\PHPUnit\Tests\PHPUnit110\Rector\ClassMethod\ExpectsParamToMockObjectRector\Source\SomeUser;
 
 final class OnlyExpectsParam extends TestCase
 {
-    private function prepareUserMock(\PHPUnit\Framework\MockObject\MockObject $user, SomeUser $anotherUser): void
+    private function prepareUserMock(MockObject $user, SomeUser $anotherUser): void
     {
         $anotherUser->getId();
 

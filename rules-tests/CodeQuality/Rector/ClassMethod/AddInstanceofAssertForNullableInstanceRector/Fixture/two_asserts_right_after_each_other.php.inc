@@ -44,11 +44,11 @@ final class TwoAssertsRightAfterEachOther extends TestCase
     public function test(): void
     {
         $someObject = $this->getSomeObject();
-        $this->assertInstanceOf(\Rector\PHPUnit\Tests\CodeQuality\Rector\ClassMethod\AddInstanceofAssertForNullableInstanceRector\Source\SomeClassUsedInTests::class, $someObject);
+        $this->assertInstanceOf(SomeClassUsedInTests::class, $someObject);
         $this->assertSame(123, $someObject->getSomeMethod());
 
         $someObject2 = $this->getSomeObject();
-        $this->assertInstanceOf(\Rector\PHPUnit\Tests\CodeQuality\Rector\ClassMethod\AddInstanceofAssertForNullableInstanceRector\Source\SomeClassUsedInTests::class, $someObject2);
+        $this->assertInstanceOf(SomeClassUsedInTests::class, $someObject2);
         $this->assertSame(456, $someObject2->getSomeMethod());
     }
 

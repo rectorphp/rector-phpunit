@@ -19,12 +19,13 @@ final class MethodExistsContext implements Context
 namespace Rector\PHPUnit\Tests\CodeQuality\Rector\FuncCall\AssertFuncCallToPHPUnitAssertRector\Fixture;
 
 use Behat\Behat\Context\Context;
+use PHPUnit\Framework\Assert;
 
 final class MethodExistsContext implements Context
 {
     public function some($response)
     {
-        \PHPUnit\Framework\Assert::assertTrue(method_exists($response, 'some_method'));
+        Assert::assertTrue(method_exists($response, 'some_method'));
     }
 }
 

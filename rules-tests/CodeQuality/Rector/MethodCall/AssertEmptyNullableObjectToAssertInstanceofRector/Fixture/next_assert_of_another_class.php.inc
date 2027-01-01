@@ -31,7 +31,7 @@ final class NextAssertOfAnotherClass extends TestCase
     {
         $someObject = mt_rand(0, 1) ? new SomeTypeObject() : null;
 
-        $this->assertInstanceOf(\Rector\PHPUnit\Tests\CodeQuality\Rector\MethodCall\AssertEmptyNullableObjectToAssertInstanceofRector\Source\SomeTypeObject::class, $someObject);
+        $this->assertInstanceOf(SomeTypeObject::class, $someObject);
         $this->assertInstanceOf(\stdClass::class, $someObject);
     }
 }

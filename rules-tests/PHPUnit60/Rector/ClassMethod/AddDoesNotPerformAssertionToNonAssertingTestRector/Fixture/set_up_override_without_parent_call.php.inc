@@ -30,6 +30,7 @@ final class ShadowChild extends ShadowBase
 
 namespace Rector\PHPUnit\Tests\PHPUnit60\Rector\ClassMethod\AddDoesNotPerformAssertionToNonAssertingTestRector\Fixture;
 
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use PHPUnit\Framework\TestCase;
 
 abstract class ShadowBase extends TestCase
@@ -47,7 +48,7 @@ final class ShadowChild extends ShadowBase
         $value = 1;
     }
 
-    #[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
+    #[DoesNotPerformAssertions]
     public function testSomething()
     {
         $value = 1;

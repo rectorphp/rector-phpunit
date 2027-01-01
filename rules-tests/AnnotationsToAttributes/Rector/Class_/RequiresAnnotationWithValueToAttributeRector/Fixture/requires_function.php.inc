@@ -21,12 +21,14 @@ final class RequiresFunction extends TestCase
 
 namespace Rector\PHPUnit\Tests\AnnotationsToAttributes\Rector\Class_\RequiresAnnotationWithValueToAttributeRector\Fixture;
 
+use PHPUnit\Framework\Attributes\RequiresMethod;
 use PHPUnit\Framework\TestCase;
+use some\className;
 
 final class RequiresFunction extends TestCase
 {
     #[\PHPUnit\Framework\Attributes\RequiresFunction('someFunction')]
-    #[\PHPUnit\Framework\Attributes\RequiresMethod(\some\className::class, 'someMethod')]
+    #[RequiresMethod(className::class, 'someMethod')]
     public function testWithRequires()
     {
     }

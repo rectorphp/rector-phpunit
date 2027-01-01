@@ -23,16 +23,18 @@ class PrePostConditionTest extends TestCase
 -----
 <?php
 
+use PHPUnit\Framework\Attributes\PostCondition;
+use PHPUnit\Framework\Attributes\PreCondition;
 use PHPUnit\Framework\TestCase;
 
 class PrePostConditionTest extends TestCase
 {
-    #[\PHPUnit\Framework\Attributes\PreCondition]
+    #[PreCondition]
     protected function setUpSomething()
     {
     }
 
-    #[\PHPUnit\Framework\Attributes\PostCondition]
+    #[PostCondition]
     protected function tearDownSomething()
     {
     }
