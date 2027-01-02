@@ -137,12 +137,11 @@ CODE_SAMPLE
                 continue;
             }
 
-            $nonReturnCallbackStmts = $this->resolveNonReturnCallbackStmts($argAndFunctionLike);
-
             // the callback constraint requires a bool result
             $assertExprStmts[] = new Return_($this->nodeFactory->createTrue());
 
             if ($innerFunctionLike instanceof Closure) {
+                $nonReturnCallbackStmts = $this->resolveNonReturnCallbackStmts($argAndFunctionLike);
                 $innerFunctionLike->stmts = array_merge($nonReturnCallbackStmts, $assertExprStmts);
                 $innerFunctionLike->returnType = new Identifier('bool');
             } else {
