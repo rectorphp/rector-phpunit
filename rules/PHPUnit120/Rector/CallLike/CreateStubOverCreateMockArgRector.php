@@ -161,8 +161,8 @@ CODE_SAMPLE
                 continue;
             }
 
-            $methodCall = $arg->value;
-            if (! $this->isName($methodCall->name, 'createMock')) {
+            $methodCall = $this->matchCreateMockMethodCall($arg->value);
+            if (! $methodCall instanceof MethodCall) {
                 continue;
             }
 
@@ -259,6 +259,11 @@ CODE_SAMPLE
         }
 
         if (! $this->isName($expr->name, 'createMock')) {
+            return null;
+        }
+
+        // another class can have its own createMock() method, without createStub()
+        if (! $this->isObjectType($expr->var, new ObjectType(PHPUnitClassName::TEST_CASE))) {
             return null;
         }
 
