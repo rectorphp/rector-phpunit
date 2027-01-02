@@ -9,6 +9,7 @@ use PhpParser\Node\Arg;
 use PhpParser\Node\ClosureUse;
 use PhpParser\Node\Expr\Assign;
 use PhpParser\Node\Expr\CallLike;
+use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
 use PhpParser\Node\Expr\StaticCall;
@@ -17,6 +18,7 @@ use PhpParser\Node\Stmt;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Expression;
 use PhpParser\Node\Stmt\Foreach_;
+use Rector\NodeAnalyzer\CompactFuncCallAnalyzer;
 use Rector\PhpParser\Node\BetterNodeFinder;
 use Rector\PHPUnit\CodeQuality\NodeAnalyser\AssertMethodAnalyzer;
 use Rector\PHPUnit\CodeQuality\NodeAnalyser\AssignedMocksCollector;
@@ -39,6 +41,7 @@ final class BareCreateMockAssignToDirectUseRector extends AbstractRector impleme
         private readonly BetterNodeFinder $betterNodeFinder,
         private readonly VariableFinder $variableFinder,
         private readonly AssertMethodAnalyzer $assertMethodAnalyzer,
+        private readonly CompactFuncCallAnalyzer $compactFuncCallAnalyzer,
     ) {
     }
 
@@ -135,6 +138,10 @@ CODE_SAMPLE
             }
 
             if ($this->isUsedInAssertCall($node, $variableName)) {
+                continue;
+            }
+
+            if ($this->isUsedInCompact($node, $variableName)) {
                 continue;
             }
 
@@ -258,6 +265,20 @@ CODE_SAMPLE
         }
 
         return false;
+    }
+
+    private function isUsedInCompact(ClassMethod|Foreach_ $stmtsAware, string $variableName): bool
+    {
+        /** @var FuncCall[] $funcCalls */
+        $funcCalls = $this->betterNodeFinder->findInstancesOfScoped([$stmtsAware], [FuncCall::class]);
+
+        return array_any(
+            $funcCalls,
+            fn (FuncCall $funcCall): bool => $this->compactFuncCallAnalyzer->isInCompact(
+                $funcCall,
+                new Variable($variableName)
+            )
+        );
     }
 
     private function isUsedInAssertCall(ClassMethod|Foreach_ $stmtsAware, string $variableName): bool
