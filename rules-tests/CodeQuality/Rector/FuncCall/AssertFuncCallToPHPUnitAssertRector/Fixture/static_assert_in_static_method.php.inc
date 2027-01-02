@@ -9,7 +9,7 @@ final class StaticAssertInStaticMethodTest extends TestCase
     private static function getExceptionMessage(string $fqcn): string
     {
         $exception = new $fqcn();
-        assert($exception instanceof \Exception);
+        assert($exception !== null);
 
         return $exception->getMessage();
     }
@@ -29,7 +29,7 @@ final class StaticAssertInStaticMethodTest extends TestCase
     private static function getExceptionMessage(string $fqcn): string
     {
         $exception = new $fqcn();
-        Assert::assertInstanceOf(\Exception::class, $exception);
+        Assert::assertNotNull($exception);
 
         return $exception->getMessage();
     }
