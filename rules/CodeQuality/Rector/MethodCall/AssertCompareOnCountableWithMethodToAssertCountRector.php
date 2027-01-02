@@ -6,6 +6,7 @@ namespace Rector\PHPUnit\CodeQuality\Rector\MethodCall;
 
 use PhpParser\Node;
 use PhpParser\Node\Arg;
+use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\StaticCall;
@@ -77,6 +78,11 @@ final class AssertCompareOnCountableWithMethodToAssertCountRector extends Abstra
             return null;
         }
 
+        // comparing 2 counts is more readable with the count on both sides
+        if ($this->isCountCall($assertArgs[0]->value)) {
+            return null;
+        }
+
         $comparedExpr = $assertArgs[1]->value;
 
         if (
@@ -126,6 +132,15 @@ final class AssertCompareOnCountableWithMethodToAssertCountRector extends Abstra
         }
 
         return null;
+    }
+
+    private function isCountCall(Expr $expr): bool
+    {
+        if ($expr instanceof FuncCall) {
+            return $this->isNames($expr->name, ['count', 'sizeof', 'iterator_count']);
+        }
+
+        return $expr instanceof MethodCall && $this->isName($expr->name, 'count');
     }
 
     private function renameMethod(MethodCall|StaticCall $node): void
